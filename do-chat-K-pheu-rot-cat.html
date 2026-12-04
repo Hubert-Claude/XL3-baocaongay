@@ -188,8 +188,8 @@ sub{font-size:.72em;line-height:0}
       <div class="tbl"><table>
         <tr><th>Lần</th><th>m₃ thùng + cát (g)</th><th>m₄ thùng (g)</th><th>V<sub>c</sub> (cm³)</th><th>γ (g/cm³)</th></tr>
         <tr><td class="lab">1</td><td><input type="number" step="any" inputmode="decimal" aria-label="m3 lần 1" data-p="cal.b.0.m3"></td><td><input type="number" step="any" inputmode="decimal" aria-label="m4 lần 1" data-p="cal.b.0.m4"></td><td><input type="number" step="any" inputmode="decimal" aria-label="Vc lần 1" data-p="cal.b.0.vc"></td><td id="b0">–</td></tr>
-        <tr><td class="lab">2</td><td><input type="number" step="any" inputmode="decimal" aria-label="m3 lần 2" data-p="cal.b.1.m3"></td><td><input type="number" step="any" inputmode="decimal" aria-label="m4 lần 2" data-p="cal.b.1.m4"></td><td><input type="number" step="any" inputmode="decimal" aria-label="Vc lần 2" data-p="cal.b.1.vc"></td><td id="b1">–</td></tr>
-        <tr><td class="lab">3</td><td><input type="number" step="any" inputmode="decimal" aria-label="m3 lần 3" data-p="cal.b.2.m3"></td><td><input type="number" step="any" inputmode="decimal" aria-label="m4 lần 3" data-p="cal.b.2.m4"></td><td><input type="number" step="any" inputmode="decimal" aria-label="Vc lần 3" data-p="cal.b.2.vc"></td><td id="b2">–</td></tr>
+        <tr><td class="lab">2</td><td><input type="number" step="any" inputmode="decimal" aria-label="m3 lần 2" data-p="cal.b.1.m3"></td><td><input type="number" step="any" inputmode="decimal" aria-label="m4 lần 2" data-p="cal.b.1.m4"></td><td><input type="number" step="any" inputmode="decimal" aria-label="Vc lần 2" placeholder="như lần 1" data-p="cal.b.1.vc"></td><td id="b1">–</td></tr>
+        <tr><td class="lab">3</td><td><input type="number" step="any" inputmode="decimal" aria-label="m3 lần 3" data-p="cal.b.2.m3"></td><td><input type="number" step="any" inputmode="decimal" aria-label="m4 lần 3" data-p="cal.b.2.m4"></td><td><input type="number" step="any" inputmode="decimal" aria-label="Vc lần 3" placeholder="như lần 1" data-p="cal.b.2.vc"></td><td id="b2">–</td></tr>
         <tr class="sum"><td class="lab">γ trung bình</td><td></td><td></td><td></td><td id="calG">–</td></tr>
       </table></div>
     </div>
@@ -267,7 +267,8 @@ function calcCal() {
   let aw = "";
   if (av.length && av.length < 3) aw = "Cần ít nhất 3 lần hiệu chuẩn (A.2.7).";
   else if (av.length && av.some(v => Math.abs(v - C) / C * 100 > 1)) aw = "Có lần lệch quá 1% so với trung bình (A.2.7). Nên làm lại.";
-  const b = S.cal.b.map(r => { const m3 = num(r.m3), m4 = num(r.m4), vc = num(r.vc); return m3 != null && m4 != null && vc ? (m3 - m4) / vc : null; });
+  const vc0 = num(S.cal.b[0].vc);
+  const b = S.cal.b.map(r => { const m3 = num(r.m3), m4 = num(r.m4), vc = num(r.vc) || vc0; return m3 != null && m4 != null && vc ? (m3 - m4) / vc : null; });
   const bv = b.filter(v => v != null);
   const G = bv.length ? bv.reduce((s, v) => s + v, 0) / bv.length : null;
   return { a, b, C, G, aw };
