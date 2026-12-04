@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Độ chặt K – Phễu rót cát (22 TCN 346-06)</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2530;--mut:#5d6b7a;--line:#d5dbe2;--acc:#0b5cab;--ok:#18794e;--bad:#b42318;--warn:#a15c00}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--acc);color:#fff;padding:12px 16px}
+header h1{margin:0;font-size:18px}
+header p{margin:2px 0 0;font-size:13px;opacity:.9}
+main{max-width:980px;margin:0 auto;padding:12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:16px}
+h3{margin:14px 0 6px;font-size:14px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label{display:block;font-size:12.5px;color:var(--mut)}
+input,select{width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;font-size:15px;background:#fff;color:var(--ink)}
+input[readonly]{background:#eef2f6;font-weight:600}
+table{width:100%;border-collapse:collapse}
+th,td{padding:4px;text-align:left;font-size:13px}
+th{color:var(--mut);font-weight:600}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.res div{background:#eef2f6;border-radius:6px;padding:6px 8px;font-size:12.5px;color:var(--mut)}
+.res b{display:block;font-size:16px;color:var(--ink)}
+.k{padding:12px;border-radius:8px;margin-top:10px;font-size:15px;color:#fff;background:#6b7785}
+.k b{font-size:24px}
+.k.ok{background:var(--ok)}.k.bad{background:var(--bad)}
+.warn{color:var(--warn);font-size:12.5px;margin-top:4px}
+.err{color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{padding:9px 14px;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;font-size:14px;cursor:pointer}
+button.sec{background:#fff;color:var(--acc)}
+button.del{background:#fff;color:var(--bad);border-color:var(--bad)}
+.test{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.test>header{background:none;color:var(--ink);padding:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+.note{font-size:12.5px;color:var(--mut)}
+details summary{cursor:pointer;font-size:13px;color:var(--acc);margin-top:8px}
+@media print{header,.row,button,details{display:none}body{background:#fff}section,.test{border:1px solid #999;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Xác định độ chặt K bằng phễu rót cát</h1>
+  <p>Theo 22 TCN 346-06 · Nhập số liệu, tự tính · Dữ liệu lưu trên máy này</p>
+</header>
+<main>
+
+<section>
+  <h2>1. Thông tin chung</h2>
+  <div class="grid">
+    <div><label>Đơn vị yêu cầu</label><input data-p="meta.donvi"></div>
+    <div><label>Công trình</label><input data-p="meta.congtrinh"></div>
+    <div><label>Hạng mục</label><input data-p="meta.hangmuc"></div>
+    <div><label>Vật liệu sử dụng</label><input data-p="meta.vatlieu"></div>
+    <div><label>Ngày thí nghiệm</label><input type="date" data-p="meta.ngay"></div>
+    <div><label>Ký hiệu bộ dụng cụ</label><input data-p="meta.kyhieu"></div>
+    <div><label>Ngày hiệu chuẩn dụng cụ và cát chuẩn</label><input type="date" data-p="meta.ngayhc"></div>
+    <div><label>Hệ số đầm chặt K yêu cầu (%)</label><input type="number" step="any" inputmode="decimal" data-p="meta.kyc" id="kyc"></div>
+  </div>
+</section>
+
+<section>
+  <h2>2. Hiệu chuẩn bộ phễu và cát chuẩn</h2>
+  <h3>Phụ lục A – Khối lượng cát trong phễu và đế (C), làm ≥ 3 lần</h3>
+  <table>
+    <tr><th></th><th>m₁ cát + bộ phễu trước (g)</th><th>m₂ cát + bộ phễu sau (g)</th><th>m₁ – m₂ (g)</th></tr>
+    <tr><td>Lần 1</td><td><input type="number" step="any" inputmode="decimal" data-p="cal.a.0.m1"></td><td><input type="number" step="any" inputmode="decimal" data-p="cal.a.0.m2"></td><td id="a0"></td></tr>
+    <tr><td>Lần 2</td><td><input type="number" step="any" inputmode="decimal" data-p="cal.a.1.m1"></td><td><input type="number" step="any" inputmode="decimal" data-p="cal.a.1.m2"></td><td id="a1"></td></tr>
+    <tr><td>Lần 3</td><td><input type="number" step="any" inputmode="decimal" data-p="cal.a.2.m1"></td><td><input type="number" step="any" inputmode="decimal" data-p="cal.a.2.m2"></td><td id="a2"></td></tr>
+  </table>
+  <div class="res"><div>C – trung bình (g)<b id="calC">–</b></div></div>
+  <div class="warn" id="calAw"></div>
+
+  <h3>Phụ lục B – Khối lượng thể tích cát chuẩn γ, làm 3 lần</h3>
+  <table>
+    <tr><th></th><th>m₃ thùng + cát (g)</th><th>m₄ thùng (g)</th><th>V<sub>c</sub> thể tích thùng (cm³)</th><th>γ (g/cm³)</th></tr>
+    <tr><td>Lần 1</td><td><input type="number" step="any" inputmode="decimal" data-p="cal.b.0.m3"></td><td><input type="number" step="any" inputmode="decimal" data-p="cal.b.0.m4"></td><td><input type="number" step="any" inputmode="decimal" data-p="cal.b.0.vc"></td><td id="b0"></td></tr>
+    <tr><td>Lần 2</td><td><input type="number" step="any" inputmode="decimal" data-p="cal.b.1.m3"></td><td><input type="number" step="any" inputmode="decimal" data-p="cal.b.1.m4"></td><td><input type="number" step="any" inputmode="decimal" data-p="cal.b.1.vc"></td><td id="b1"></td></tr>
+    <tr><td>Lần 3</td><td><input type="number" step="any" inputmode="decimal" data-p="cal.b.2.m3"></td><td><input type="number" step="any" inputmode="decimal" data-p="cal.b.2.m4"></td><td><input type="number" step="any" inputmode="decimal" data-p="cal.b.2.vc"></td><td id="b2"></td></tr>
+  </table>
+  <div class="res"><div>γ cát chuẩn – trung bình (g/cm³)<b id="calG">–</b></div></div>
+  <p class="note">Hiệu chuẩn lại bộ phễu (Phụ lục A) sau mỗi lần xác định lại khối lượng thể tích cát; xác định γ định kỳ mỗi tháng hoặc khi độ ẩm không khí thay đổi (4.2).</p>
+</section>
+
+<section>
+  <h2>3. Các điểm thí nghiệm</h2>
+  <div id="tests"></div>
+  <div class="row">
+    <button id="addTest">+ Thêm điểm thí nghiệm</button>
+    <button class="sec" id="csv">Xuất CSV</button>
+    <button class="sec" id="print">In / lưu PDF</button>
+    <button class="del" id="reset">Xóa toàn bộ dữ liệu</button>
+  </div>
+</section>
+
+<section class="note">
+  <b>Công thức (22 TCN 346-06):</b>
+  V<sub>h</sub> = (A – B – C)/γ · γ<sub>wtt</sub> = M<sub>w</sub>/V<sub>h</sub> · γ<sub>ktt</sub> = 100·γ<sub>wtt</sub>/(100 + W<sub>tt</sub>) ·
+  W<sub>tt</sub> = (D – E)/(E – F)·100 · W<sub>tt</sub> = (P<sub>tc</sub>W<sub>tc</sub> + P<sub>qc</sub>W<sub>qc</sub>)/100 ·
+  K = 100·γ<sub>ktt</sub>/γ<sub>kmax</sub> (hoặc γ<sub>kmaxhc</sub>; hoặc γ<sub>ktc</sub>/γ<sub>kmax</sub> theo phương pháp 2).
+  Không áp dụng khi có nước chảy vào hố hoặc thành hố bị biến dạng/sập (1.4), hoặc vật liệu có &gt; 50% hạt trên sàng 19,0 mm (1.3).
+</section>
+</main>
+
+<script>
+"use strict";
+const KEY = "pheuRotCat_22TCN346-06";
+const $ = (s, r = document) => r.querySelector(s);
+const num = v => (v === "" || v == null || isNaN(+v)) ? null : +v;
+const f = (v, d) => v == null || !isFinite(v) ? "–" : v.toFixed(d);
+
+const blankTest = () => ({
+  lt: "", kc: "", day: "",
+  wetTray: "", tray: "", A: "", B: "",
+  qc: false, dmax: "4.75",
+  D: "", E: "", F: "",
+  Dtc: "", Etc: "", Ftc: "", Dqc: "", Eqc: "", Fqc: "", Mqc: "",
+  kmax: "", pp: "1", kmaxhc: "", ktc: ""
+});
+const blankState = () => ({
+  meta: { kyc: "95" },
+  cal: {
+    a: [{}, {}, {}].map(() => ({ m1: "", m2: "" })),
+    b: [{}, {}, {}].map(() => ({ m3: "", m4: "", vc: "" }))
+  },
+  tests: [blankTest()]
+});
+
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+if (!S || !S.cal || !S.tests) S = blankState();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+function getP(o, path) { return path.split(".").reduce((x, k) => x == null ? x : x[k], o); }
+function setP(o, path, v) {
+  const ks = path.split("."); const last = ks.pop();
+  const t = ks.reduce((x, k) => x[k], o); t[last] = v;
+}
+
+/* ---------- Tính toán ---------- */
+function calcCal() {
+  const a = S.cal.a.map(r => { const x = num(r.m1), y = num(r.m2); return x != null && y != null ? x - y : null; });
+  const av = a.filter(v => v != null);
+  const C = av.length ? av.reduce((s, v) => s + v, 0) / av.length : null;
+  let aw = "";
+  if (av.length < 3) aw = "Cần ít nhất 3 lần hiệu chuẩn (A.2.7).";
+  else if (av.some(v => Math.abs(v - C) / C * 100 > 1)) aw = "Có lần lệch so với trung bình quá 1% (A.2.7) – nên làm lại.";
+  const b = S.cal.b.map(r => {
+    const m3 = num(r.m3), m4 = num(r.m4), vc = num(r.vc);
+    return m3 != null && m4 != null && vc ? (m3 - m4) / vc : null;
+  });
+  const bv = b.filter(v => v != null);
+  const G = bv.length ? bv.reduce((s, v) => s + v, 0) / bv.length : null;
+  return { a, b, C, G, aw, bn: bv.length };
+}
+
+function moist(D, E, F) {
+  D = num(D); E = num(E); F = num(F);
+  if (D == null || E == null || F == null || E - F <= 0) return null;
+  return (D - E) / (E - F) * 100;
+}
+
+function calcTest(t, cal) {
+  const r = { warn: [] };
+  const A = num(t.A), B = num(t.B);
+  r.Vh = (A != null && B != null && cal.C != null && cal.G) ? (A - B - cal.C) / cal.G : null;
+  r.sandHole = (A != null && B != null && cal.C != null) ? A - B - cal.C : null;
+  const wt = num(t.wetTray), tr = num(t.tray);
+  r.Mw = (wt != null && tr != null) ? wt - tr : null;
+  r.gw = (r.Mw != null && r.Vh > 0) ? r.Mw / r.Vh : null;
+
+  if (!t.qc) {
+    r.W = moist(t.D, t.E, t.F);
+    const E = num(t.E), F = num(t.F);
+    const minM = { "4.75": 100, "19": 500, "25": 750, "50": 1000 }[t.dmax];
+    if (E != null && F != null && E - F < minM) r.warn.push("Khối lượng mẫu khô xác định độ ẩm nhỏ hơn mức tối thiểu " + minM + " g (Bảng 1).");
+  } else {
+    r.Wtc = moist(t.Dtc, t.Etc, t.Ftc);
+    r.Wqc = moist(t.Dqc, t.Eqc, t.Fqc);
+    const Mqc = num(t.Mqc);
+    if (r.Mw != null && Mqc != null && r.Wtc != null && r.Wqc != null && Mqc >= 0 && Mqc < r.Mw) {
+      const dq = Mqc / (1 + r.Wqc / 100), dt = (r.Mw - Mqc) / (1 + r.Wtc / 100);
+      r.Pqc = dq / (dq + dt) * 100; r.Ptc = 100 - r.Pqc;
+      r.W = (r.Ptc * r.Wtc + r.Pqc * r.Wqc) / 100;
+      if (r.Pqc > 50 && t.dmax === "19") r.warn.push("Hạt quá cỡ > 50% – vượt phạm vi áp dụng (1.3).");
+    } else { r.Pqc = r.Ptc = r.W = null; }
+  }
+  r.gk = (r.gw != null && r.W != null) ? 100 * r.gw / (100 + r.W) : null;
+
+  const kmax = num(t.kmax);
+  r.K = null;
+  if (!t.qc) {
+    if (r.gk != null && kmax > 0) r.K = 100 * r.gk / kmax;
+  } else if (t.pp === "1") {
+    const hc = num(t.kmaxhc);
+    if (r.gk != null && hc > 0) r.K = 100 * r.gk / hc;
+  } else {
+    const ktc = num(t.ktc);
+    if (ktc != null && kmax > 0) r.K = 100 * ktc / kmax;
+  }
+  if (r.sandHole != null && r.sandHole <= 0) r.warn.push("A – B – C ≤ 0: kiểm tra số liệu cân phễu hoặc hiệu chuẩn.");
+  return r;
+}
+
+/* ---------- Giao diện ---------- */
+const inp = (p, lab, extra = "") =>
+  `<div><label>${lab}</label><input type="number" step="any" inputmode="decimal" data-p="${p}" ${extra}></div>`;
+
+function testHTML(t, i) {
+  const q = `tests.${i}.`;
+  const moistBlock = !t.qc ? `
+    <h3>Độ ẩm mẫu (công thức 4)</h3>
+    <div class="grid">
+      <div><label>Cỡ hạt lớn nhất (mm) – Bảng 1</label>
+        <select data-p="${q}dmax"><option value="4.75">≤ 4,75 (mẫu ≥ 100 g)</option><option value="19">19,0 (≥ 500 g)</option><option value="25">25,0 (≥ 750 g)</option><option value="50">50,0 (≥ 1000 g)</option></select></div>
+      ${inp(q + "D", "D: mẫu ướt + hộp (g)")}
+      ${inp(q + "E", "E: mẫu khô + hộp (g)")}
+      ${inp(q + "F", "F: hộp (g)")}
+    </div>` : `
+    <h3>Độ ẩm từng phần (mục 5.7.2, công thức 5)</h3>
+    <div class="grid">
+      <div><label>Sàng tách hạt quá cỡ (mm)</label>
+        <select data-p="${q}dmax"><option value="4.75">4,75</option><option value="19">19,0</option><option value="25">25,0</option><option value="50">50,0</option></select></div>
+      ${inp(q + "Mqc", "Khối lượng tự nhiên phần hạt quá cỡ trong mẫu hố đào (g)")}
+    </div>
+    <div class="grid" style="margin-top:8px">
+      ${inp(q + "Dtc", "Hạt tiêu chuẩn – ướt + hộp (g)")}
+      ${inp(q + "Etc", "Hạt tiêu chuẩn – khô + hộp (g)")}
+      ${inp(q + "Ftc", "Hạt tiêu chuẩn – hộp (g)")}
+      ${inp(q + "Dqc", "Hạt quá cỡ – ướt + hộp (g)")}
+      ${inp(q + "Eqc", "Hạt quá cỡ – khô + hộp (g)")}
+      ${inp(q + "Fqc", "Hạt quá cỡ – hộp (g)")}
+    </div>`;
+
+  const kBlock = !t.qc ? `
+    <div class="grid">${inp(q + "kmax", "γ<sub>kmax</sub> đầm nén trong phòng, 22 TCN 333-06 (g/cm³)")}</div>`
+  : `
+    <div class="grid">
+      <div><label>Phương pháp hiệu chỉnh (Phụ lục B, 22 TCN 333-06)</label>
+        <select data-p="${q}pp"><option value="1">Phương pháp 1: K = 100·γktt/γkmaxhc</option><option value="2">Phương pháp 2: K = 100·γktc/γkmax</option></select></div>
+      ${inp(q + "kmax", "γ<sub>kmax</sub> đầm nén trong phòng (g/cm³)")}
+      ${t.pp === "1" ? inp(q + "kmaxhc", "γ<sub>kmaxhc</sub> hiệu chỉnh (g/cm³)") : inp(q + "ktc", "γ<sub>ktc</sub> phần hạt tiêu chuẩn tại hiện trường (g/cm³)")}
+    </div>`;
+
+  return `<div class="test" data-i="${i}">
+    <header><b>Thí nghiệm số ${i + 1}</b><button class="del" data-del="${i}">Xóa</button></header>
+    <div class="grid">
+      <div><label>Lý trình</label><input data-p="${q}lt" placeholder="Km 565+00"></div>
+      <div><label>Khoảng cách đến tim đường</label><input data-p="${q}kc" placeholder="3,2 m (trái)"></div>
+      <div><label>Chiều dày lớp sau khi đầm</label><input data-p="${q}day" placeholder="20 cm"></div>
+    </div>
+    <h3>Cân phễu (5.1, 5.5)</h3>
+    <div class="grid">
+      ${inp(q + "A", "A: bộ phễu + cát trước TN (g)")}
+      ${inp(q + "B", "B: bộ phễu + cát sau TN (g)")}
+    </div>
+    <h3>Vật liệu lấy từ hố đào (5.6)</h3>
+    <div class="grid">
+      ${inp(q + "wetTray", "Mẫu ướt + khay (g)")}
+      ${inp(q + "tray", "Khay (g)")}
+    </div>
+    <label style="margin-top:10px"><input type="checkbox" data-p="${q}qc" style="width:auto"> Vật liệu có hạt quá cỡ (phần hạt tiêu chuẩn / quá cỡ)</label>
+    ${moistBlock}
+    <h3>Hệ số đầm chặt</h3>
+    ${kBlock}
+    <div class="res" id="res${i}"></div>
+    <div class="k" id="k${i}"></div>
+    <div class="warn" id="w${i}"></div>
+  </div>`;
+}
+
+function renderTests() {
+  $("#tests").innerHTML = S.tests.map(testHTML).join("");
+  bindInputs($("#tests"));
+  recalc();
+}
+
+function bindInputs(root) {
+  root.querySelectorAll("[data-p]").forEach(el => {
+    const v = getP(S, el.dataset.p);
+    if (el.type === "checkbox") el.checked = !!v; else el.value = v == null ? "" : v;
+    el.addEventListener("input", () => {
+      const val = el.type === "checkbox" ? el.checked : el.value;
+      setP(S, el.dataset.p, val);
+      save();
+      if (el.type === "checkbox" || el.dataset.p.endsWith(".pp")) renderTests(); else recalc();
+    });
+  });
+}
+
+function recalc() {
+  const cal = calcCal();
+  [0, 1, 2].forEach(i => { $("#a" + i).textContent = f(cal.a[i], 1); $("#b" + i).textContent = f(cal.b[i], 3); });
+  $("#calC").textContent = f(cal.C, 1);
+  $("#calG").textContent = f(cal.G, 3);
+  $("#calAw").textContent = cal.aw;
+  const kyc = num(S.meta.kyc);
+  S.tests.forEach((t, i) => {
+    const r = calcTest(t, cal);
+    t._r = r;
+    const cell = (l, v, d, u) => `<div>${l}<b>${f(v, d)}${v != null && u ? " " + u : ""}</b></div>`;
+    let h = cell("Thể tích hố V<sub>h</sub>", r.Vh, 0, "cm³") + cell("Cát trong hố (A–B–C)", r.sandHole, 0, "g") +
+      cell("M<sub>w</sub> khối lượng tự nhiên", r.Mw, 0, "g") + cell("γ<sub>wtt</sub>", r.gw, 3, "g/cm³");
+    if (t.qc) h += cell("Hạt quá cỡ P<sub>qc</sub>", r.Pqc, 1, "%") + cell("W<sub>tc</sub>", r.Wtc, 1, "%") + cell("W<sub>qc</sub>", r.Wqc, 1, "%");
+    h += cell("Độ ẩm W<sub>tt</sub>", r.W, 1, "%") + cell("γ<sub>ktt</sub> khô tại hiện trường", r.gk, 3, "g/cm³");
+    $("#res" + i).innerHTML = h;
+    const kEl = $("#k" + i);
+    if (r.K == null) { kEl.className = "k"; kEl.innerHTML = "K = – (chưa đủ số liệu)"; }
+    else if (kyc != null) {
+      const ok = r.K >= kyc;
+      kEl.className = "k " + (ok ? "ok" : "bad");
+      kEl.innerHTML = `K = <b>${f(r.K, 1)} %</b> · yêu cầu ${f(kyc, 1)} % → <b>${ok ? "ĐẠT" : "KHÔNG ĐẠT"}</b>`;
+    } else { kEl.className = "k"; kEl.innerHTML = `K = <b>${f(r.K, 1)} %</b>`; }
+    $("#w" + i).innerHTML = r.warn.join("<br>");
+  });
+  const cw = [];
+  if (cal.C == null || cal.G == null) cw.push("");
+}
+
+/* ---------- Nút ---------- */
+$("#addTest").onclick = () => { S.tests.push(blankTest()); save(); renderTests(); };
+$("#tests").addEventListener("click", e => {
+  const b = e.target.closest("[data-del]"); if (!b) return;
+  if (S.tests.length > 1 && !confirm("Xóa thí nghiệm này?")) return;
+  S.tests.splice(+b.dataset.del, 1);
+  if (!S.tests.length) S.tests.push(blankTest());
+  save(); renderTests();
+});
+$("#reset").onclick = () => {
+  if (!confirm("Xóa toàn bộ dữ liệu đã nhập trên máy này?")) return;
+  S = blankState(); save(); init();
+};
+$("#print").onclick = () => window.print();
+$("#csv").onclick = () => {
+  const cal = calcCal();
+  const m = S.meta;
+  const rows = [
+    ["Đơn vị yêu cầu", m.donvi], ["Công trình", m.congtrinh], ["Hạng mục", m.hangmuc], ["Vật liệu", m.vatlieu],
+    ["Ngày thí nghiệm", m.ngay], ["Ký hiệu bộ dụng cụ", m.kyhieu], ["Ngày hiệu chuẩn", m.ngayhc],
+    ["C trung bình (g)", f(cal.C, 1)], ["γ cát chuẩn (g/cm3)", f(cal.G, 3)], ["K yêu cầu (%)", m.kyc], [],
+    ["TN số", "Lý trình", "Cách tim", "Dày lớp", "Vh (cm3)", "Mw (g)", "γwtt", "W (%)", "γktt", "K (%)", "Kết luận"]
+  ];
+  const kyc = num(m.kyc);
+  S.tests.forEach((t, i) => {
+    const r = calcTest(t, cal);
+    rows.push([i + 1, t.lt, t.kc, t.day, f(r.Vh, 0), f(r.Mw, 0), f(r.gw, 3), f(r.W, 1), f(r.gk, 3), f(r.K, 1),
+      r.K == null || kyc == null ? "" : (r.K >= kyc ? "Đạt" : "Không đạt")]);
+  });
+  const csv = rows.map(r => r.map(c => '"' + String(c == null ? "" : c).replace(/"/g, '""') + '"').join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+  a.download = "do-chat-K-pheu-rot-cat.csv"; a.click();
+};
+
+function init() {
+  bindInputs(document.querySelector("main > section:first-child"));
+  bindInputs(document.querySelector("main > section:nth-child(2)"));
+  renderTests();
+}
+init();
+</script>
+</body>
+</html>
