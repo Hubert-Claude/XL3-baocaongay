@@ -2,291 +2,389 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Độ chặt K – Phễu rót cát (22 TCN 346-06)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sổ đo độ chặt K</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2530;--mut:#5d6b7a;--line:#d5dbe2;--acc:#0b5cab;--ok:#18794e;--bad:#b42318;--warn:#a15c00}
+/* Bố cục: sổ ghi hiện trường. Thanh đỉnh tối có vạch kẻ đường vàng, tab chuyển bước,
+   mỗi điểm thí nghiệm là các hàng nhãn–ô nhập kiểu phiếu; thanh K cố định dưới đáy. */
+:root{
+  --paper:#eef0ea; --panel:#fafaf6; --ink:#17201e; --mute:#5b6763; --rule:#cdd3cb;
+  --bar:#17201e; --bar-ink:#eef0ea; --mark:#e8ab00; --wash:#e4e8df;
+  --ok:#1b7a4b; --bad:#c2372c;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#121817; --panel:#1a2220; --ink:#e7ebe6; --mute:#95a29c; --rule:#2e3a37;
+    --bar:#0c1110; --bar-ink:#e7ebe6; --mark:#f0b323; --wash:#222c2a;
+    --ok:#4cc38a; --bad:#ff7b6d; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121817; --panel:#1a2220; --ink:#e7ebe6; --mute:#95a29c; --rule:#2e3a37;
+  --bar:#0c1110; --bar-ink:#e7ebe6; --mark:#f0b323; --wash:#222c2a;
+  --ok:#4cc38a; --bad:#ff7b6d; color-scheme:dark;
+}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--acc);color:#fff;padding:12px 16px}
-header h1{margin:0;font-size:18px}
-header p{margin:2px 0 0;font-size:13px;opacity:.9}
-main{max-width:980px;margin:0 auto;padding:12px}
-section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
-h2{margin:0 0 10px;font-size:16px}
-h3{margin:14px 0 6px;font-size:14px;color:var(--mut)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-label{display:block;font-size:12.5px;color:var(--mut)}
-input,select{width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;font-size:15px;background:#fff;color:var(--ink)}
-input[readonly]{background:#eef2f6;font-weight:600}
-table{width:100%;border-collapse:collapse}
-th,td{padding:4px;text-align:left;font-size:13px}
-th{color:var(--mut);font-weight:600}
-.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
-.res div{background:#eef2f6;border-radius:6px;padding:6px 8px;font-size:12.5px;color:var(--mut)}
-.res b{display:block;font-size:16px;color:var(--ink)}
-.k{padding:12px;border-radius:8px;margin-top:10px;font-size:15px;color:#fff;background:#6b7785}
-.k b{font-size:24px}
-.k.ok{background:var(--ok)}.k.bad{background:var(--bad)}
-.warn{color:var(--warn);font-size:12.5px;margin-top:4px}
-.err{color:var(--bad)}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-button{padding:9px 14px;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;font-size:14px;cursor:pointer}
-button.sec{background:#fff;color:var(--acc)}
-button.del{background:#fff;color:var(--bad);border-color:var(--bad)}
-.test{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
-.test>header{background:none;color:var(--ink);padding:0 0 8px;display:flex;justify-content:space-between;align-items:center}
-.note{font-size:12.5px;color:var(--mut)}
-details summary{cursor:pointer;font-size:13px;color:var(--acc);margin-top:8px}
-@media print{header,.row,button,details{display:none}body{background:#fff}section,.test{border:1px solid #999;break-inside:avoid}}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 var(--body);padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+
+/* Thanh đỉnh */
+.top{background:var(--bar);color:var(--bar-ink);padding:calc(10px + env(safe-area-inset-top)) 16px 0;position:sticky;top:0;z-index:10}
+.top-in{max-width:880px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.top h1{margin:0;font:700 30px/1 var(--display);white-space:nowrap;letter-spacing:.02em;text-transform:uppercase}
+.top small{display:block;font:400 12px/1.3 var(--body);opacity:.7;margin-top:3px;letter-spacing:.02em}
+.req{display:flex;align-items:center;gap:8px;font-size:12px;opacity:.95;white-space:nowrap}
+.req input{width:64px;background:transparent;border:1px solid color-mix(in srgb,var(--bar-ink) 40%,transparent);color:var(--bar-ink);padding:5px 6px;text-align:right;font:500 16px var(--mono);border-radius:3px}
+.lane{height:0;border-top:3px dashed var(--mark);margin:10px -16px 0;opacity:.95}
+.tabs{max-width:880px;margin:0 auto;display:flex}
+.tab{flex:1;background:none;border:0;padding:11px 2px 10px;font:600 13px var(--body);color:color-mix(in srgb,var(--bar-ink) 62%,transparent);border-bottom:3px solid transparent;cursor:pointer;min-height:44px}
+.tab[aria-selected="true"]{color:var(--bar-ink);border-bottom-color:var(--mark)}
+
+main{max-width:880px;margin:0 auto;padding:16px}
+.panel[hidden]{display:none}
+h2{margin:0 0 4px;font:700 22px/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em}
+.lede{margin:0 0 14px;color:var(--mute);font-size:13px;max-width:62ch}
+.sheet{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:4px 14px 12px;margin-bottom:14px}
+.sheet>h3{margin:12px 0 2px;font:600 12px var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+
+/* Hàng nhập kiểu phiếu */
+.rows{display:grid;grid-template-columns:1fr;column-gap:28px}
+@media(min-width:640px){.rows.two{grid-template-columns:1fr 1fr}}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--rule);padding:6px 0;min-height:48px}
+.row label{flex:1;font-size:13.5px;line-height:1.25}
+.row label i{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--mute);margin-right:6px}
+.cell{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.cell input,.cell select{width:112px;padding:8px 8px;border:1px solid var(--rule);background:var(--paper);border-radius:3px;text-align:right;font:500 17px var(--mono);min-height:42px}
+.cell input.txt{width:168px;font:400 15px var(--body);text-align:left}
+.cell select{width:auto;max-width:210px;text-align:left;font:400 14px var(--body)}
+.cell input:focus{border-color:var(--ink);background:var(--panel)}
+.cell u{text-decoration:none;font-size:12px;color:var(--mute);width:34px}
+.out{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 8px;margin:0 -8px;background:var(--wash);border-bottom:1px solid var(--rule);font-size:13.5px}
+.out b{font:600 16px var(--mono);font-variant-numeric:tabular-nums}
+.out span u{text-decoration:none;color:var(--mute);font-size:12px;margin-left:4px}
+.out i{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--mute);margin-right:6px}
+.warn{color:var(--bad);font-size:13px;margin:8px 0 0}
+
+/* Bảng hiệu chuẩn */
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:480px}
+th{font:600 11.5px var(--body);text-transform:uppercase;letter-spacing:.05em;color:var(--mute);text-align:right;padding:8px 6px;border-bottom:2px solid var(--ink)}
+th:first-child,td:first-child{text-align:left}
+td{padding:5px 6px;border-bottom:1px solid var(--rule);text-align:right;font:500 15px var(--mono);font-variant-numeric:tabular-nums}
+td input{width:100%;min-width:84px;padding:7px 8px;border:1px solid var(--rule);background:var(--paper);border-radius:3px;text-align:right;font:500 16px var(--mono);min-height:40px}
+td.lab{font:500 13px var(--body);color:var(--mute)}
+.sum td{background:var(--wash);font-weight:600}
+
+/* Chọn điểm TN */
+.pick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.chip{min-width:52px;min-height:44px;padding:0 12px;border:1px solid var(--rule);background:var(--panel);border-radius:4px;cursor:pointer;font:600 14px var(--mono);display:flex;align-items:center;gap:7px;justify-content:center}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--rule)}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}
+.chip.add{border-style:dashed;color:var(--mute)}
+.seg{display:flex;border:1px solid var(--rule);border-radius:4px;overflow:hidden;margin:10px 0 2px}
+.seg button{flex:1;min-height:44px;padding:0 8px;border:0;background:var(--panel);cursor:pointer;font-size:13.5px}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:600}
+
+/* Thanh kết quả K */
+.kbar{position:fixed;left:0;right:0;bottom:0;background:var(--bar);color:var(--bar-ink);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:9;border-top:3px dashed var(--mark)}
+.kbar[hidden]{display:none}
+.kin{max-width:880px;margin:0 auto;display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"k g v";gap:18px;align-items:center}
+.kn{grid-area:k}.gaugebox{grid-area:g}.verdict{grid-area:v}
+sub{font-size:.72em;line-height:0}
+.kn{font:700 38px/1 var(--display);font-variant-numeric:tabular-nums;min-width:92px}
+.kn small{font:500 14px var(--body);opacity:.7;margin-left:2px}
+.gauge{position:relative;height:10px;background:color-mix(in srgb,var(--bar-ink) 18%,transparent);border-radius:2px}
+.gauge i{position:absolute;top:0;bottom:0;left:0;border-radius:2px;background:var(--mute)}
+.gauge i.ok{background:var(--ok)}.gauge i.bad{background:var(--bad)}
+.gauge em{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--mark)}
+.gl{display:flex;justify-content:space-between;gap:8px;font:400 10.5px var(--mono);opacity:.65;margin-top:5px}
+.verdict{font:700 18px var(--display);text-transform:uppercase;letter-spacing:.05em;padding:6px 10px;border:2px solid currentColor;border-radius:3px;white-space:nowrap}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}.verdict.none{color:color-mix(in srgb,var(--bar-ink) 55%,transparent)}
+.kbar .verdict.ok{color:#5fd49a}.kbar .verdict.bad{color:#ff8a7c}
+
+/* Tổng hợp */
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:4px;cursor:pointer;font-weight:600;font-size:14px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.danger{background:transparent;color:var(--bad);border-color:var(--bad)}
+.pill{display:inline-block;font:600 11.5px var(--body);text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:2px;border:1px solid currentColor}
+.pill.ok{color:var(--ok)}.pill.bad{color:var(--bad)}.pill.none{color:var(--mute)}
+.fine{font-size:12.5px;color:var(--mute);max-width:70ch}
+.fine code{font-family:var(--mono);font-size:12px}
+
+@media(max-width:520px){
+  .top h1{font-size:23px}.req label{display:none}
+  .kin{grid-template-columns:auto 1fr;grid-template-areas:"k v" "g g"}
+  .kn{grid-area:k;font-size:34px}.verdict{grid-area:v;justify-self:end}.gaugebox{grid-area:g}
+  .cell input{width:100px}.cell input.txt{width:132px}
+}
+@media print{
+  .top,.kbar,.acts,.pick{display:none}
+  .panel[hidden]{display:block}
+  body{background:#fff;color:#000;padding:0}
+  .sheet{break-inside:avoid}
+}
+@media(prefers-reduced-motion:no-preference){.gauge i{transition:width .2s}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Xác định độ chặt K bằng phễu rót cát</h1>
-  <p>Theo 22 TCN 346-06 · Nhập số liệu, tự tính · Dữ liệu lưu trên máy này</p>
+
+<header class="top">
+  <div class="top-in">
+    <div><h1>Sổ đo độ chặt K</h1><small>Phễu rót cát · 22 TCN 346-06</small></div>
+    <div class="req"><label for="kyc">K yêu cầu</label><input id="kyc" type="number" step="any" inputmode="decimal" data-p="meta.kyc" aria-label="Hệ số đầm chặt K yêu cầu, phần trăm"><span>%</span></div>
+  </div>
+  <div class="lane"></div>
+  <nav class="tabs" role="tablist" aria-label="Các bước">
+    <button class="tab" role="tab" data-tab="info">Thông tin</button>
+    <button class="tab" role="tab" data-tab="cal">Hiệu chuẩn</button>
+    <button class="tab" role="tab" data-tab="test">Thí nghiệm</button>
+    <button class="tab" role="tab" data-tab="sum">Tổng hợp</button>
+  </nav>
 </header>
+
 <main>
-
-<section>
-  <h2>1. Thông tin chung</h2>
-  <div class="grid">
-    <div><label>Đơn vị yêu cầu</label><input data-p="meta.donvi"></div>
-    <div><label>Công trình</label><input data-p="meta.congtrinh"></div>
-    <div><label>Hạng mục</label><input data-p="meta.hangmuc"></div>
-    <div><label>Vật liệu sử dụng</label><input data-p="meta.vatlieu"></div>
-    <div><label>Ngày thí nghiệm</label><input type="date" data-p="meta.ngay"></div>
-    <div><label>Ký hiệu bộ dụng cụ</label><input data-p="meta.kyhieu"></div>
-    <div><label>Ngày hiệu chuẩn dụng cụ và cát chuẩn</label><input type="date" data-p="meta.ngayhc"></div>
-    <div><label>Hệ số đầm chặt K yêu cầu (%)</label><input type="number" step="any" inputmode="decimal" data-p="meta.kyc" id="kyc"></div>
+  <div class="panel" id="p-info" hidden>
+    <h2>Thông tin phiếu</h2>
+    <p class="lede">Các mục này đi vào bản CSV và bản in. Nhập một lần cho cả buổi đo.</p>
+    <div class="sheet"><div class="rows">
+      <div class="row"><label for="m1">Đơn vị yêu cầu</label><div class="cell"><input id="m1" class="txt" data-p="meta.donvi"></div></div>
+      <div class="row"><label for="m2">Công trình</label><div class="cell"><input id="m2" class="txt" data-p="meta.congtrinh"></div></div>
+      <div class="row"><label for="m3">Hạng mục</label><div class="cell"><input id="m3" class="txt" data-p="meta.hangmuc"></div></div>
+      <div class="row"><label for="m4">Vật liệu sử dụng</label><div class="cell"><input id="m4" class="txt" data-p="meta.vatlieu"></div></div>
+      <div class="row"><label for="m5">Ngày thí nghiệm</label><div class="cell"><input id="m5" class="txt" type="date" data-p="meta.ngay"></div></div>
+      <div class="row"><label for="m6">Ký hiệu bộ dụng cụ</label><div class="cell"><input id="m6" class="txt" data-p="meta.kyhieu" placeholder="A1"></div></div>
+      <div class="row"><label for="m7">Ngày hiệu chuẩn dụng cụ và cát</label><div class="cell"><input id="m7" class="txt" type="date" data-p="meta.ngayhc"></div></div>
+    </div></div>
   </div>
-</section>
 
-<section>
-  <h2>2. Hiệu chuẩn bộ phễu và cát chuẩn</h2>
-  <h3>Phụ lục A – Khối lượng cát trong phễu và đế (C), làm ≥ 3 lần</h3>
-  <table>
-    <tr><th></th><th>m₁ cát + bộ phễu trước (g)</th><th>m₂ cát + bộ phễu sau (g)</th><th>m₁ – m₂ (g)</th></tr>
-    <tr><td>Lần 1</td><td><input type="number" step="any" inputmode="decimal" data-p="cal.a.0.m1"></td><td><input type="number" step="any" inputmode="decimal" data-p="cal.a.0.m2"></td><td id="a0"></td></tr>
-    <tr><td>Lần 2</td><td><input type="number" step="any" inputmode="decimal" data-p="cal.a.1.m1"></td><td><input type="number" step="any" inputmode="decimal" data-p="cal.a.1.m2"></td><td id="a1"></td></tr>
-    <tr><td>Lần 3</td><td><input type="number" step="any" inputmode="decimal" data-p="cal.a.2.m1"></td><td><input type="number" step="any" inputmode="decimal" data-p="cal.a.2.m2"></td><td id="a2"></td></tr>
-  </table>
-  <div class="res"><div>C – trung bình (g)<b id="calC">–</b></div></div>
-  <div class="warn" id="calAw"></div>
-
-  <h3>Phụ lục B – Khối lượng thể tích cát chuẩn γ, làm 3 lần</h3>
-  <table>
-    <tr><th></th><th>m₃ thùng + cát (g)</th><th>m₄ thùng (g)</th><th>V<sub>c</sub> thể tích thùng (cm³)</th><th>γ (g/cm³)</th></tr>
-    <tr><td>Lần 1</td><td><input type="number" step="any" inputmode="decimal" data-p="cal.b.0.m3"></td><td><input type="number" step="any" inputmode="decimal" data-p="cal.b.0.m4"></td><td><input type="number" step="any" inputmode="decimal" data-p="cal.b.0.vc"></td><td id="b0"></td></tr>
-    <tr><td>Lần 2</td><td><input type="number" step="any" inputmode="decimal" data-p="cal.b.1.m3"></td><td><input type="number" step="any" inputmode="decimal" data-p="cal.b.1.m4"></td><td><input type="number" step="any" inputmode="decimal" data-p="cal.b.1.vc"></td><td id="b1"></td></tr>
-    <tr><td>Lần 3</td><td><input type="number" step="any" inputmode="decimal" data-p="cal.b.2.m3"></td><td><input type="number" step="any" inputmode="decimal" data-p="cal.b.2.m4"></td><td><input type="number" step="any" inputmode="decimal" data-p="cal.b.2.vc"></td><td id="b2"></td></tr>
-  </table>
-  <div class="res"><div>γ cát chuẩn – trung bình (g/cm³)<b id="calG">–</b></div></div>
-  <p class="note">Hiệu chuẩn lại bộ phễu (Phụ lục A) sau mỗi lần xác định lại khối lượng thể tích cát; xác định γ định kỳ mỗi tháng hoặc khi độ ẩm không khí thay đổi (4.2).</p>
-</section>
-
-<section>
-  <h2>3. Các điểm thí nghiệm</h2>
-  <div id="tests"></div>
-  <div class="row">
-    <button id="addTest">+ Thêm điểm thí nghiệm</button>
-    <button class="sec" id="csv">Xuất CSV</button>
-    <button class="sec" id="print">In / lưu PDF</button>
-    <button class="del" id="reset">Xóa toàn bộ dữ liệu</button>
+  <div class="panel" id="p-cal" hidden>
+    <h2>Hiệu chuẩn</h2>
+    <p class="lede">Làm trước khi ra hiện trường. Hiệu chuẩn lại phễu sau mỗi lần xác định lại khối lượng thể tích cát; xác định cát định kỳ mỗi tháng hoặc khi độ ẩm không khí đổi (mục 4).</p>
+    <div class="sheet">
+      <h3>Phụ lục A · Cát trong phễu và đế (C)</h3>
+      <div class="tbl"><table>
+        <tr><th>Lần</th><th>m₁ (g)</th><th>m₂ (g)</th><th>m₁ – m₂ (g)</th></tr>
+        <tr><td class="lab">1</td><td><input type="number" step="any" inputmode="decimal" aria-label="m1 lần 1" data-p="cal.a.0.m1"></td><td><input type="number" step="any" inputmode="decimal" aria-label="m2 lần 1" data-p="cal.a.0.m2"></td><td id="a0">–</td></tr>
+        <tr><td class="lab">2</td><td><input type="number" step="any" inputmode="decimal" aria-label="m1 lần 2" data-p="cal.a.1.m1"></td><td><input type="number" step="any" inputmode="decimal" aria-label="m2 lần 2" data-p="cal.a.1.m2"></td><td id="a1">–</td></tr>
+        <tr><td class="lab">3</td><td><input type="number" step="any" inputmode="decimal" aria-label="m1 lần 3" data-p="cal.a.2.m1"></td><td><input type="number" step="any" inputmode="decimal" aria-label="m2 lần 3" data-p="cal.a.2.m2"></td><td id="a2">–</td></tr>
+        <tr class="sum"><td class="lab">C trung bình</td><td></td><td></td><td id="calC">–</td></tr>
+      </table></div>
+      <p class="warn" id="calAw"></p>
+    </div>
+    <div class="sheet">
+      <h3>Phụ lục B · Khối lượng thể tích cát chuẩn (γ)</h3>
+      <div class="tbl"><table>
+        <tr><th>Lần</th><th>m₃ thùng + cát (g)</th><th>m₄ thùng (g)</th><th>V<sub>c</sub> (cm³)</th><th>γ (g/cm³)</th></tr>
+        <tr><td class="lab">1</td><td><input type="number" step="any" inputmode="decimal" aria-label="m3 lần 1" data-p="cal.b.0.m3"></td><td><input type="number" step="any" inputmode="decimal" aria-label="m4 lần 1" data-p="cal.b.0.m4"></td><td><input type="number" step="any" inputmode="decimal" aria-label="Vc lần 1" data-p="cal.b.0.vc"></td><td id="b0">–</td></tr>
+        <tr><td class="lab">2</td><td><input type="number" step="any" inputmode="decimal" aria-label="m3 lần 2" data-p="cal.b.1.m3"></td><td><input type="number" step="any" inputmode="decimal" aria-label="m4 lần 2" data-p="cal.b.1.m4"></td><td><input type="number" step="any" inputmode="decimal" aria-label="Vc lần 2" data-p="cal.b.1.vc"></td><td id="b1">–</td></tr>
+        <tr><td class="lab">3</td><td><input type="number" step="any" inputmode="decimal" aria-label="m3 lần 3" data-p="cal.b.2.m3"></td><td><input type="number" step="any" inputmode="decimal" aria-label="m4 lần 3" data-p="cal.b.2.m4"></td><td><input type="number" step="any" inputmode="decimal" aria-label="Vc lần 3" data-p="cal.b.2.vc"></td><td id="b2">–</td></tr>
+        <tr class="sum"><td class="lab">γ trung bình</td><td></td><td></td><td></td><td id="calG">–</td></tr>
+      </table></div>
+    </div>
   </div>
-</section>
 
-<section class="note">
-  <b>Công thức (22 TCN 346-06):</b>
-  V<sub>h</sub> = (A – B – C)/γ · γ<sub>wtt</sub> = M<sub>w</sub>/V<sub>h</sub> · γ<sub>ktt</sub> = 100·γ<sub>wtt</sub>/(100 + W<sub>tt</sub>) ·
-  W<sub>tt</sub> = (D – E)/(E – F)·100 · W<sub>tt</sub> = (P<sub>tc</sub>W<sub>tc</sub> + P<sub>qc</sub>W<sub>qc</sub>)/100 ·
-  K = 100·γ<sub>ktt</sub>/γ<sub>kmax</sub> (hoặc γ<sub>kmaxhc</sub>; hoặc γ<sub>ktc</sub>/γ<sub>kmax</sub> theo phương pháp 2).
-  Không áp dụng khi có nước chảy vào hố hoặc thành hố bị biến dạng/sập (1.4), hoặc vật liệu có &gt; 50% hạt trên sàng 19,0 mm (1.3).
-</section>
+  <div class="panel" id="p-test" hidden>
+    <div class="pick" id="pick"></div>
+    <div id="testBody"></div>
+  </div>
+
+  <div class="panel" id="p-sum" hidden>
+    <h2>Tổng hợp</h2>
+    <p class="lede" id="sumHead"></p>
+    <div class="sheet"><div class="tbl"><table id="sumTbl"></table></div></div>
+    <div class="acts">
+      <button class="btn" id="csv">Xuất CSV</button>
+      <button class="btn ghost" id="print">In / lưu PDF</button>
+      <button class="btn ghost" id="demo">Nạp số liệu mẫu</button>
+      <button class="btn danger" id="reset">Xóa dữ liệu</button>
+    </div>
+    <p class="fine" style="margin-top:18px">Dữ liệu lưu trong trình duyệt của máy này, không gửi đi đâu. Trang không áp dụng khi nước chảy vào hố hoặc thành hố biến dạng, sập (1.4), hoặc khi vật liệu có hơn 50% hạt trên sàng 19,0 mm (1.3). Số liệu mẫu là mẫu báo cáo số 1 trong tiêu chuẩn.</p>
+  </div>
 </main>
+
+<div class="kbar" id="kbar" hidden>
+  <div class="kin">
+    <div class="kn" id="kn">–</div>
+    <div class="verdict none" id="kv">Chưa đủ số liệu</div>
+    <div class="gaugebox">
+      <div class="gauge"><i id="kfill" style="width:0"></i><em id="kreq" style="left:0"></em></div>
+      <div class="gl"><span>80</span><span id="kmid"></span><span>110 %</span></div>
+    </div>
+  </div>
+</div>
 
 <script>
 "use strict";
 const KEY = "pheuRotCat_22TCN346-06";
 const $ = (s, r = document) => r.querySelector(s);
 const num = v => (v === "" || v == null || isNaN(+v)) ? null : +v;
-const f = (v, d) => v == null || !isFinite(v) ? "–" : v.toFixed(d);
+const f = (v, d) => v == null || !isFinite(v) ? "–" : v.toFixed(d).replace(".", ",");
 
 const blankTest = () => ({
-  lt: "", kc: "", day: "",
-  wetTray: "", tray: "", A: "", B: "",
-  qc: false, dmax: "4.75",
-  D: "", E: "", F: "",
+  lt: "", kc: "", day: "", wetTray: "", tray: "", A: "", B: "",
+  qc: false, dmax: "4.75", D: "", E: "", F: "",
   Dtc: "", Etc: "", Ftc: "", Dqc: "", Eqc: "", Fqc: "", Mqc: "",
   kmax: "", pp: "1", kmaxhc: "", ktc: ""
 });
 const blankState = () => ({
   meta: { kyc: "95" },
-  cal: {
-    a: [{}, {}, {}].map(() => ({ m1: "", m2: "" })),
-    b: [{}, {}, {}].map(() => ({ m3: "", m4: "", vc: "" }))
-  },
+  cal: { a: [0, 1, 2].map(() => ({ m1: "", m2: "" })), b: [0, 1, 2].map(() => ({ m3: "", m4: "", vc: "" })) },
   tests: [blankTest()]
 });
+const demoState = () => {
+  const s = blankState();
+  s.meta = { kyc: "95", congtrinh: "Ví dụ: mẫu báo cáo số 1, 22 TCN 346-06", kyhieu: "A1" };
+  s.cal.a = [{ m1: 3222, m2: 2212 }, { m1: 3312, m2: 2222 }, { m1: 3222, m2: 2222 }];
+  s.cal.b = [{ m3: 5500, m4: 1523, vc: 2900 }, { m3: 5500, m4: 1520, vc: 2900 }, { m3: 5500, m4: 1531, vc: 2900 }];
+  Object.assign(s.tests[0], { lt: "Km 565+00", kc: "3,2 m (trái)", day: "20 cm", A: 5633, B: 1942, wetTray: 5878, tray: 886, D: 502, E: 442, F: 150, kmax: 2.331 });
+  return s;
+};
 
-let S;
+let S, tab = "test", cur = 0;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-if (!S || !S.cal || !S.tests) S = blankState();
+if (!S || !S.cal || !S.tests || !S.tests.length) S = blankState();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const getP = (o, p) => p.split(".").reduce((x, k) => x == null ? x : x[k], o);
+const setP = (o, p, v) => { const k = p.split("."); const l = k.pop(); k.reduce((x, y) => x[y], o)[l] = v; };
 
-function getP(o, path) { return path.split(".").reduce((x, k) => x == null ? x : x[k], o); }
-function setP(o, path, v) {
-  const ks = path.split("."); const last = ks.pop();
-  const t = ks.reduce((x, k) => x[k], o); t[last] = v;
-}
-
-/* ---------- Tính toán ---------- */
+/* ---------- Tính toán theo 22 TCN 346-06 ---------- */
 function calcCal() {
   const a = S.cal.a.map(r => { const x = num(r.m1), y = num(r.m2); return x != null && y != null ? x - y : null; });
   const av = a.filter(v => v != null);
   const C = av.length ? av.reduce((s, v) => s + v, 0) / av.length : null;
   let aw = "";
-  if (av.length < 3) aw = "Cần ít nhất 3 lần hiệu chuẩn (A.2.7).";
-  else if (av.some(v => Math.abs(v - C) / C * 100 > 1)) aw = "Có lần lệch so với trung bình quá 1% (A.2.7) – nên làm lại.";
-  const b = S.cal.b.map(r => {
-    const m3 = num(r.m3), m4 = num(r.m4), vc = num(r.vc);
-    return m3 != null && m4 != null && vc ? (m3 - m4) / vc : null;
-  });
+  if (av.length && av.length < 3) aw = "Cần ít nhất 3 lần hiệu chuẩn (A.2.7).";
+  else if (av.length && av.some(v => Math.abs(v - C) / C * 100 > 1)) aw = "Có lần lệch quá 1% so với trung bình (A.2.7). Nên làm lại.";
+  const b = S.cal.b.map(r => { const m3 = num(r.m3), m4 = num(r.m4), vc = num(r.vc); return m3 != null && m4 != null && vc ? (m3 - m4) / vc : null; });
   const bv = b.filter(v => v != null);
   const G = bv.length ? bv.reduce((s, v) => s + v, 0) / bv.length : null;
-  return { a, b, C, G, aw, bn: bv.length };
+  return { a, b, C, G, aw };
 }
-
 function moist(D, E, F) {
   D = num(D); E = num(E); F = num(F);
-  if (D == null || E == null || F == null || E - F <= 0) return null;
-  return (D - E) / (E - F) * 100;
+  return (D == null || E == null || F == null || E - F <= 0) ? null : (D - E) / (E - F) * 100;
 }
-
 function calcTest(t, cal) {
   const r = { warn: [] };
   const A = num(t.A), B = num(t.B);
-  r.Vh = (A != null && B != null && cal.C != null && cal.G) ? (A - B - cal.C) / cal.G : null;
-  r.sandHole = (A != null && B != null && cal.C != null) ? A - B - cal.C : null;
+  r.sand = (A != null && B != null && cal.C != null) ? A - B - cal.C : null;
+  r.Vh = (r.sand != null && cal.G) ? r.sand / cal.G : null;
   const wt = num(t.wetTray), tr = num(t.tray);
   r.Mw = (wt != null && tr != null) ? wt - tr : null;
   r.gw = (r.Mw != null && r.Vh > 0) ? r.Mw / r.Vh : null;
-
   if (!t.qc) {
     r.W = moist(t.D, t.E, t.F);
     const E = num(t.E), F = num(t.F);
-    const minM = { "4.75": 100, "19": 500, "25": 750, "50": 1000 }[t.dmax];
-    if (E != null && F != null && E - F < minM) r.warn.push("Khối lượng mẫu khô xác định độ ẩm nhỏ hơn mức tối thiểu " + minM + " g (Bảng 1).");
+    const min = { "4.75": 100, "19": 500, "25": 750, "50": 1000 }[t.dmax];
+    if (E != null && F != null && E - F < min) r.warn.push("Mẫu khô xác định độ ẩm nhẹ hơn " + min + " g (Bảng 1).");
   } else {
-    r.Wtc = moist(t.Dtc, t.Etc, t.Ftc);
-    r.Wqc = moist(t.Dqc, t.Eqc, t.Fqc);
+    r.Wtc = moist(t.Dtc, t.Etc, t.Ftc); r.Wqc = moist(t.Dqc, t.Eqc, t.Fqc);
     const Mqc = num(t.Mqc);
     if (r.Mw != null && Mqc != null && r.Wtc != null && r.Wqc != null && Mqc >= 0 && Mqc < r.Mw) {
       const dq = Mqc / (1 + r.Wqc / 100), dt = (r.Mw - Mqc) / (1 + r.Wtc / 100);
       r.Pqc = dq / (dq + dt) * 100; r.Ptc = 100 - r.Pqc;
       r.W = (r.Ptc * r.Wtc + r.Pqc * r.Wqc) / 100;
-      if (r.Pqc > 50 && t.dmax === "19") r.warn.push("Hạt quá cỡ > 50% – vượt phạm vi áp dụng (1.3).");
-    } else { r.Pqc = r.Ptc = r.W = null; }
+      if (r.Pqc > 50 && t.dmax === "19") r.warn.push("Hạt quá cỡ trên 50%: vượt phạm vi áp dụng (1.3).");
+    }
   }
   r.gk = (r.gw != null && r.W != null) ? 100 * r.gw / (100 + r.W) : null;
-
-  const kmax = num(t.kmax);
-  r.K = null;
-  if (!t.qc) {
-    if (r.gk != null && kmax > 0) r.K = 100 * r.gk / kmax;
-  } else if (t.pp === "1") {
-    const hc = num(t.kmaxhc);
-    if (r.gk != null && hc > 0) r.K = 100 * r.gk / hc;
-  } else {
-    const ktc = num(t.ktc);
-    if (ktc != null && kmax > 0) r.K = 100 * ktc / kmax;
-  }
-  if (r.sandHole != null && r.sandHole <= 0) r.warn.push("A – B – C ≤ 0: kiểm tra số liệu cân phễu hoặc hiệu chuẩn.");
+  const kmax = num(t.kmax); r.K = null;
+  if (!t.qc) { if (r.gk != null && kmax > 0) r.K = 100 * r.gk / kmax; }
+  else if (t.pp === "1") { const hc = num(t.kmaxhc); if (r.gk != null && hc > 0) r.K = 100 * r.gk / hc; }
+  else { const ktc = num(t.ktc); if (ktc != null && kmax > 0) r.K = 100 * ktc / kmax; }
+  if (r.sand != null && r.sand <= 0) r.warn.push("A – B – C không dương. Kiểm tra số cân phễu hoặc hiệu chuẩn.");
   return r;
 }
+const verdict = K => { const y = num(S.meta.kyc); return (K == null || y == null) ? "none" : (K >= y ? "ok" : "bad"); };
 
-/* ---------- Giao diện ---------- */
-const inp = (p, lab, extra = "") =>
-  `<div><label>${lab}</label><input type="number" step="any" inputmode="decimal" data-p="${p}" ${extra}></div>`;
+/* ---------- Dựng giao diện ---------- */
+const sy = t => String(t).replace(/_(\w+)/g, "<sub>$1</sub>");
+const fld = (p, lab, unit, sym, ph) =>
+  `<div class="row"><label for="f_${p}">${sym ? `<i>${sy(sym)}</i>` : ""}${sy(lab)}</label><div class="cell"><input id="f_${p}" type="number" step="any" inputmode="decimal" data-p="${p}" ${ph ? `placeholder="${ph}"` : ""}><u>${unit || ""}</u></div></div>`;
+const txt = (p, lab, ph) =>
+  `<div class="row"><label for="f_${p}">${lab}</label><div class="cell"><input id="f_${p}" class="txt" data-p="${p}" placeholder="${ph || ""}"></div></div>`;
+const out = (id, lab, unit, sym) => `<div class="out"><span>${sym ? `<i>${sy(sym)}</i>` : ""}${sy(lab)}<u>${unit || ""}</u></span><b id="${id}">–</b></div>`;
+const sel = (p, lab, opts) =>
+  `<div class="row"><label for="f_${p}">${sy(lab)}</label><div class="cell"><select id="f_${p}" data-p="${p}">${opts.map(o => `<option value="${o[0]}">${o[1].replace(/_/g,"")}</option>`).join("")}</select></div></div>`;
 
 function testHTML(t, i) {
   const q = `tests.${i}.`;
-  const moistBlock = !t.qc ? `
-    <h3>Độ ẩm mẫu (công thức 4)</h3>
-    <div class="grid">
-      <div><label>Cỡ hạt lớn nhất (mm) – Bảng 1</label>
-        <select data-p="${q}dmax"><option value="4.75">≤ 4,75 (mẫu ≥ 100 g)</option><option value="19">19,0 (≥ 500 g)</option><option value="25">25,0 (≥ 750 g)</option><option value="50">50,0 (≥ 1000 g)</option></select></div>
-      ${inp(q + "D", "D: mẫu ướt + hộp (g)")}
-      ${inp(q + "E", "E: mẫu khô + hộp (g)")}
-      ${inp(q + "F", "F: hộp (g)")}
-    </div>` : `
-    <h3>Độ ẩm từng phần (mục 5.7.2, công thức 5)</h3>
-    <div class="grid">
-      <div><label>Sàng tách hạt quá cỡ (mm)</label>
-        <select data-p="${q}dmax"><option value="4.75">4,75</option><option value="19">19,0</option><option value="25">25,0</option><option value="50">50,0</option></select></div>
-      ${inp(q + "Mqc", "Khối lượng tự nhiên phần hạt quá cỡ trong mẫu hố đào (g)")}
+  const dm = [["4.75", "≤ 4,75 mm"], ["19", "19,0 mm"], ["25", "25,0 mm"], ["50", "50,0 mm"]];
+  const moistBlock = !t.qc
+    ? `<h3>Độ ẩm mẫu · công thức 4</h3><div class="rows two">
+        ${sel(q + "dmax", "Cỡ hạt lớn nhất (Bảng 1)", [["4.75", "≤ 4,75 mm · mẫu ≥ 100 g"], ["19", "19,0 mm · ≥ 500 g"], ["25", "25,0 mm · ≥ 750 g"], ["50", "50,0 mm · ≥ 1000 g"]])}
+        ${fld(q + "D", "Mẫu ướt + hộp", "g", "D")}${fld(q + "E", "Mẫu khô + hộp", "g", "E")}${fld(q + "F", "Hộp", "g", "F")}
+      </div>${out("o_W", "Độ ẩm", "%", "W")}`
+    : `<h3>Hạt quá cỡ · mục 5.7.2, công thức 5</h3><div class="rows two">
+        ${sel(q + "dmax", "Sàng tách hạt quá cỡ", dm)}
+        ${fld(q + "Mqc", "Phần quá cỡ, khối lượng tự nhiên", "g", "")}
+        ${fld(q + "Dtc", "Hạt tiêu chuẩn: ướt + hộp", "g", "")}${fld(q + "Etc", "Hạt tiêu chuẩn: khô + hộp", "g", "")}${fld(q + "Ftc", "Hạt tiêu chuẩn: hộp", "g", "")}
+        ${fld(q + "Dqc", "Hạt quá cỡ: ướt + hộp", "g", "")}${fld(q + "Eqc", "Hạt quá cỡ: khô + hộp", "g", "")}${fld(q + "Fqc", "Hạt quá cỡ: hộp", "g", "")}
+      </div>${out("o_Wtc", "Độ ẩm hạt tiêu chuẩn", "%", "W_tc")}${out("o_Wqc", "Độ ẩm hạt quá cỡ", "%", "W_qc")}${out("o_Pqc", "Hàm lượng hạt quá cỡ, theo khối lượng khô", "%", "P_qc")}${out("o_W", "Độ ẩm toàn mẫu", "%", "W_tt")}`;
+  const kBlock = !t.qc
+    ? `<div class="rows two">${fld(q + "kmax", "Khối lượng thể tích khô lớn nhất, đầm nén trong phòng (22 TCN 333-06)", "g/cm³", "γ_kmax")}</div>`
+    : `<div class="rows two">
+        ${sel(q + "pp", "Hiệu chỉnh theo Phụ lục B, 22 TCN 333-06", [["1", "Phương pháp 1 · γ_kmaxhc"], ["2", "Phương pháp 2 · γ_ktc"]])}
+        ${fld(q + "kmax", "γ_kmax đầm nén trong phòng", "g/cm³", "")}
+        ${t.pp === "1" ? fld(q + "kmaxhc", "γ_kmaxhc đã hiệu chỉnh", "g/cm³", "") : fld(q + "ktc", "γ_ktc phần hạt tiêu chuẩn tại hiện trường", "g/cm³", "")}
+      </div>`;
+  return `
+  <div class="sheet"><h3>Vị trí</h3><div class="rows two">
+    ${txt(q + "lt", "Lý trình", "Km 565+00")}${txt(q + "kc", "Khoảng cách đến tim đường", "3,2 m (trái)")}${txt(q + "day", "Chiều dày lớp sau khi đầm", "20 cm")}
+  </div></div>
+  <div class="sheet"><h3>Cân phễu · mục 5.1, 5.5</h3><div class="rows two">
+    ${fld(q + "A", "Bộ phễu + cát, trước thí nghiệm", "g", "A", "5633")}${fld(q + "B", "Bộ phễu + cát, sau thí nghiệm", "g", "B", "1942")}
+  </div>${out("o_sand", "Cát trong hố = A – B – C", "g", "")}${out("o_Vh", "Thể tích hố", "cm³", "V_h")}</div>
+  <div class="sheet"><h3>Vật liệu lấy từ hố đào · mục 5.6</h3><div class="rows two">
+    ${fld(q + "wetTray", "Mẫu ướt + khay", "g", "", "5878")}${fld(q + "tray", "Khay", "g", "", "886")}
+  </div>${out("o_Mw", "Khối lượng tự nhiên", "g", "M_w")}${out("o_gw", "Khối lượng thể tích tự nhiên", "g/cm³", "γ_wtt")}
+    <div class="seg" role="group" aria-label="Loại vật liệu">
+      <button data-qc="0" aria-pressed="${!t.qc}">Không có hạt quá cỡ</button><button data-qc="1" aria-pressed="${!!t.qc}">Có hạt quá cỡ</button>
     </div>
-    <div class="grid" style="margin-top:8px">
-      ${inp(q + "Dtc", "Hạt tiêu chuẩn – ướt + hộp (g)")}
-      ${inp(q + "Etc", "Hạt tiêu chuẩn – khô + hộp (g)")}
-      ${inp(q + "Ftc", "Hạt tiêu chuẩn – hộp (g)")}
-      ${inp(q + "Dqc", "Hạt quá cỡ – ướt + hộp (g)")}
-      ${inp(q + "Eqc", "Hạt quá cỡ – khô + hộp (g)")}
-      ${inp(q + "Fqc", "Hạt quá cỡ – hộp (g)")}
-    </div>`;
-
-  const kBlock = !t.qc ? `
-    <div class="grid">${inp(q + "kmax", "γ<sub>kmax</sub> đầm nén trong phòng, 22 TCN 333-06 (g/cm³)")}</div>`
-  : `
-    <div class="grid">
-      <div><label>Phương pháp hiệu chỉnh (Phụ lục B, 22 TCN 333-06)</label>
-        <select data-p="${q}pp"><option value="1">Phương pháp 1: K = 100·γktt/γkmaxhc</option><option value="2">Phương pháp 2: K = 100·γktc/γkmax</option></select></div>
-      ${inp(q + "kmax", "γ<sub>kmax</sub> đầm nén trong phòng (g/cm³)")}
-      ${t.pp === "1" ? inp(q + "kmaxhc", "γ<sub>kmaxhc</sub> hiệu chỉnh (g/cm³)") : inp(q + "ktc", "γ<sub>ktc</sub> phần hạt tiêu chuẩn tại hiện trường (g/cm³)")}
-    </div>`;
-
-  return `<div class="test" data-i="${i}">
-    <header><b>Thí nghiệm số ${i + 1}</b><button class="del" data-del="${i}">Xóa</button></header>
-    <div class="grid">
-      <div><label>Lý trình</label><input data-p="${q}lt" placeholder="Km 565+00"></div>
-      <div><label>Khoảng cách đến tim đường</label><input data-p="${q}kc" placeholder="3,2 m (trái)"></div>
-      <div><label>Chiều dày lớp sau khi đầm</label><input data-p="${q}day" placeholder="20 cm"></div>
-    </div>
-    <h3>Cân phễu (5.1, 5.5)</h3>
-    <div class="grid">
-      ${inp(q + "A", "A: bộ phễu + cát trước TN (g)")}
-      ${inp(q + "B", "B: bộ phễu + cát sau TN (g)")}
-    </div>
-    <h3>Vật liệu lấy từ hố đào (5.6)</h3>
-    <div class="grid">
-      ${inp(q + "wetTray", "Mẫu ướt + khay (g)")}
-      ${inp(q + "tray", "Khay (g)")}
-    </div>
-    <label style="margin-top:10px"><input type="checkbox" data-p="${q}qc" style="width:auto"> Vật liệu có hạt quá cỡ (phần hạt tiêu chuẩn / quá cỡ)</label>
     ${moistBlock}
-    <h3>Hệ số đầm chặt</h3>
-    ${kBlock}
-    <div class="res" id="res${i}"></div>
-    <div class="k" id="k${i}"></div>
-    <div class="warn" id="w${i}"></div>
-  </div>`;
+  </div>
+  <div class="sheet"><h3>Hệ số đầm chặt</h3>${kBlock}${out("o_gk", "Khối lượng thể tích khô tại hiện trường", "g/cm³", "γ_ktt")}<p class="warn" id="warn"></p>
+    <div class="acts"><button class="btn danger" data-del="${i}">Xóa điểm này</button></div></div>`;
 }
 
-function renderTests() {
-  $("#tests").innerHTML = S.tests.map(testHTML).join("");
-  bindInputs($("#tests"));
-  recalc();
+function renderPick() {
+  const cal = calcCal();
+  $("#pick").innerHTML = S.tests.map((t, i) => {
+    const v = verdict(calcTest(t, cal).K);
+    return `<button class="chip" data-pick="${i}" aria-pressed="${i === cur}">TN ${i + 1}<span class="dot ${v === "none" ? "" : v}"></span></button>`;
+  }).join("") + `<button class="chip add" id="add" aria-label="Thêm điểm thí nghiệm">+ Thêm</button>`;
 }
-
-function bindInputs(root) {
+function renderTest() {
+  if (cur >= S.tests.length) cur = S.tests.length - 1;
+  $("#testBody").innerHTML = testHTML(S.tests[cur], cur);
+  bind($("#testBody")); renderPick(); recalc();
+}
+function showTab(n) {
+  tab = n;
+  document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === n));
+  document.querySelectorAll(".panel").forEach(p => p.hidden = p.id !== "p-" + n);
+  $("#kbar").hidden = n !== "test";
+  window.scrollTo(0, 0); recalc();
+}
+function bind(root) {
   root.querySelectorAll("[data-p]").forEach(el => {
     const v = getP(S, el.dataset.p);
-    if (el.type === "checkbox") el.checked = !!v; else el.value = v == null ? "" : v;
+    el.value = v == null ? "" : v;
     el.addEventListener("input", () => {
-      const val = el.type === "checkbox" ? el.checked : el.value;
-      setP(S, el.dataset.p, val);
-      save();
-      if (el.type === "checkbox" || el.dataset.p.endsWith(".pp")) renderTests(); else recalc();
+      setP(S, el.dataset.p, el.value); save();
+      if (el.dataset.p.endsWith(".pp")) renderTest(); else { recalc(); renderPick(); }
     });
   });
 }
@@ -294,60 +392,59 @@ function bindInputs(root) {
 function recalc() {
   const cal = calcCal();
   [0, 1, 2].forEach(i => { $("#a" + i).textContent = f(cal.a[i], 1); $("#b" + i).textContent = f(cal.b[i], 3); });
-  $("#calC").textContent = f(cal.C, 1);
-  $("#calG").textContent = f(cal.G, 3);
-  $("#calAw").textContent = cal.aw;
+  $("#calC").textContent = f(cal.C, 1); $("#calG").textContent = f(cal.G, 3); $("#calAw").textContent = cal.aw;
   const kyc = num(S.meta.kyc);
-  S.tests.forEach((t, i) => {
-    const r = calcTest(t, cal);
-    t._r = r;
-    const cell = (l, v, d, u) => `<div>${l}<b>${f(v, d)}${v != null && u ? " " + u : ""}</b></div>`;
-    let h = cell("Thể tích hố V<sub>h</sub>", r.Vh, 0, "cm³") + cell("Cát trong hố (A–B–C)", r.sandHole, 0, "g") +
-      cell("M<sub>w</sub> khối lượng tự nhiên", r.Mw, 0, "g") + cell("γ<sub>wtt</sub>", r.gw, 3, "g/cm³");
-    if (t.qc) h += cell("Hạt quá cỡ P<sub>qc</sub>", r.Pqc, 1, "%") + cell("W<sub>tc</sub>", r.Wtc, 1, "%") + cell("W<sub>qc</sub>", r.Wqc, 1, "%");
-    h += cell("Độ ẩm W<sub>tt</sub>", r.W, 1, "%") + cell("γ<sub>ktt</sub> khô tại hiện trường", r.gk, 3, "g/cm³");
-    $("#res" + i).innerHTML = h;
-    const kEl = $("#k" + i);
-    if (r.K == null) { kEl.className = "k"; kEl.innerHTML = "K = – (chưa đủ số liệu)"; }
-    else if (kyc != null) {
-      const ok = r.K >= kyc;
-      kEl.className = "k " + (ok ? "ok" : "bad");
-      kEl.innerHTML = `K = <b>${f(r.K, 1)} %</b> · yêu cầu ${f(kyc, 1)} % → <b>${ok ? "ĐẠT" : "KHÔNG ĐẠT"}</b>`;
-    } else { kEl.className = "k"; kEl.innerHTML = `K = <b>${f(r.K, 1)} %</b>`; }
-    $("#w" + i).innerHTML = r.warn.join("<br>");
-  });
-  const cw = [];
-  if (cal.C == null || cal.G == null) cw.push("");
+
+  if (tab === "test") {
+    const t = S.tests[cur], r = calcTest(t, cal);
+    const set = (id, v, d) => { const e = $("#" + id); if (e) e.textContent = f(v, d); };
+    set("o_sand", r.sand, 0); set("o_Vh", r.Vh, 0); set("o_Mw", r.Mw, 0); set("o_gw", r.gw, 3);
+    set("o_W", r.W, 1); set("o_gk", r.gk, 3); set("o_Wtc", r.Wtc, 1); set("o_Wqc", r.Wqc, 1); set("o_Pqc", r.Pqc, 1);
+    $("#warn").textContent = r.warn.join(" ");
+    const v = verdict(r.K);
+    $("#kn").innerHTML = r.K == null ? "–" : f(r.K, 1) + "<small>%</small>";
+    const kv = $("#kv"); kv.className = "verdict " + v;
+    kv.textContent = v === "none" ? (r.K == null ? "Chưa đủ số liệu" : "Chưa có K yêu cầu") : (v === "ok" ? "Đạt" : "Không đạt");
+    const pos = x => Math.max(0, Math.min(100, (x - 80) / 30 * 100));
+    const fill = $("#kfill"); fill.style.width = r.K == null ? "0" : pos(r.K) + "%"; fill.className = v === "none" ? "" : v;
+    $("#kreq").style.left = kyc == null ? "0" : `calc(${pos(kyc)}% - 1px)`; $("#kreq").style.display = kyc == null ? "none" : "";
+    $("#kmid").textContent = kyc == null ? "" : "yêu cầu " + f(kyc, 1);
+  }
+  if (tab === "sum") {
+    const head = [S.meta.congtrinh, S.meta.hangmuc, S.meta.vatlieu].filter(Boolean).join(" · ");
+    $("#sumHead").textContent = (head || "Chưa nhập thông tin phiếu.") + (kyc != null ? "  K yêu cầu " + f(kyc, 1) + " %." : "");
+    const rows = S.tests.map((t, i) => {
+      const r = calcTest(t, cal), v = verdict(r.K);
+      return `<tr><td class="lab">TN ${i + 1}${t.lt ? " · " + t.lt.replace(/</g, "&lt;") : ""}</td><td>${f(r.Vh, 0)}</td><td>${f(r.gw, 3)}</td><td>${f(r.W, 1)}</td><td>${f(r.gk, 3)}</td><td><b>${f(r.K, 1)}</b></td><td><span class="pill ${v}">${v === "ok" ? "Đạt" : v === "bad" ? "Không đạt" : "–"}</span></td></tr>`;
+    }).join("");
+    $("#sumTbl").innerHTML = `<tr><th>Điểm</th><th>V<sub>h</sub> cm³</th><th>γ<sub>wtt</sub></th><th>W %</th><th>γ<sub>ktt</sub></th><th>K %</th><th>Kết luận</th></tr>${rows}`;
+  }
 }
 
-/* ---------- Nút ---------- */
-$("#addTest").onclick = () => { S.tests.push(blankTest()); save(); renderTests(); };
-$("#tests").addEventListener("click", e => {
-  const b = e.target.closest("[data-del]"); if (!b) return;
-  if (S.tests.length > 1 && !confirm("Xóa thí nghiệm này?")) return;
-  S.tests.splice(+b.dataset.del, 1);
-  if (!S.tests.length) S.tests.push(blankTest());
-  save(); renderTests();
+/* ---------- Sự kiện ---------- */
+document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+$("#p-test").addEventListener("click", e => {
+  const p = e.target.closest("[data-pick]"), q = e.target.closest("[data-qc]"), d = e.target.closest("[data-del]");
+  if (p) { cur = +p.dataset.pick; renderTest(); }
+  else if (e.target.closest("#add")) { S.tests.push(blankTest()); cur = S.tests.length - 1; save(); renderTest(); }
+  else if (q) { S.tests[cur].qc = q.dataset.qc === "1"; save(); renderTest(); }
+  else if (d) {
+    if (!confirm("Xóa điểm thí nghiệm này?")) return;
+    S.tests.splice(+d.dataset.del, 1); if (!S.tests.length) S.tests.push(blankTest()); cur = 0; save(); renderTest();
+  }
 });
-$("#reset").onclick = () => {
-  if (!confirm("Xóa toàn bộ dữ liệu đã nhập trên máy này?")) return;
-  S = blankState(); save(); init();
-};
+$("#reset").onclick = () => { if (confirm("Xóa toàn bộ dữ liệu đã nhập trên máy này?")) { S = blankState(); cur = 0; save(); boot(); } };
+$("#demo").onclick = () => { if (confirm("Thay dữ liệu hiện tại bằng số liệu mẫu?")) { S = demoState(); cur = 0; save(); boot(); showTab("test"); } };
 $("#print").onclick = () => window.print();
 $("#csv").onclick = () => {
-  const cal = calcCal();
-  const m = S.meta;
-  const rows = [
-    ["Đơn vị yêu cầu", m.donvi], ["Công trình", m.congtrinh], ["Hạng mục", m.hangmuc], ["Vật liệu", m.vatlieu],
+  const cal = calcCal(), m = S.meta, kyc = num(m.kyc);
+  const rows = [["Đơn vị yêu cầu", m.donvi], ["Công trình", m.congtrinh], ["Hạng mục", m.hangmuc], ["Vật liệu", m.vatlieu],
     ["Ngày thí nghiệm", m.ngay], ["Ký hiệu bộ dụng cụ", m.kyhieu], ["Ngày hiệu chuẩn", m.ngayhc],
     ["C trung bình (g)", f(cal.C, 1)], ["γ cát chuẩn (g/cm3)", f(cal.G, 3)], ["K yêu cầu (%)", m.kyc], [],
-    ["TN số", "Lý trình", "Cách tim", "Dày lớp", "Vh (cm3)", "Mw (g)", "γwtt", "W (%)", "γktt", "K (%)", "Kết luận"]
-  ];
-  const kyc = num(m.kyc);
+    ["TN số", "Lý trình", "Cách tim", "Dày lớp", "Vh (cm3)", "Mw (g)", "γwtt", "W (%)", "γktt", "K (%)", "Kết luận"]];
   S.tests.forEach((t, i) => {
-    const r = calcTest(t, cal);
-    rows.push([i + 1, t.lt, t.kc, t.day, f(r.Vh, 0), f(r.Mw, 0), f(r.gw, 3), f(r.W, 1), f(r.gk, 3), f(r.K, 1),
-      r.K == null || kyc == null ? "" : (r.K >= kyc ? "Đạt" : "Không đạt")]);
+    const r = calcTest(t, cal), v = verdict(r.K);
+    rows.push([i + 1, t.lt, t.kc, t.day, f(r.Vh, 0), f(r.Mw, 0), f(r.gw, 3), f(r.W, 1), f(r.gk, 3), f(r.K, 1), v === "ok" ? "Đạt" : v === "bad" ? "Không đạt" : ""]);
   });
   const csv = rows.map(r => r.map(c => '"' + String(c == null ? "" : c).replace(/"/g, '""') + '"').join(",")).join("\r\n");
   const a = document.createElement("a");
@@ -355,12 +452,12 @@ $("#csv").onclick = () => {
   a.download = "do-chat-K-pheu-rot-cat.csv"; a.click();
 };
 
-function init() {
-  bindInputs(document.querySelector("main > section:first-child"));
-  bindInputs(document.querySelector("main > section:nth-child(2)"));
-  renderTests();
+function boot() {
+  bind(document.querySelector(".top")); bind($("#p-info")); bind($("#p-cal"));
+  renderTest();
 }
-init();
+boot();
+showTab(tab);
 </script>
 </body>
 </html>
