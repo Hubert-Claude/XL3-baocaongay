@@ -525,7 +525,7 @@
         data = next;
         storageLocked = false;
         saveState();
-        Object.assign(ui, { selectedProjectId: null, selectedTaskId: null, editor: null, reportProjectId: 'all' });
+        Object.assign(ui, { selectedProjectId: null, selectedTaskId: null, editor: null, reportProjectId: null });
         render();
         showToast('Đã khôi phục dữ liệu');
       } catch (e) {
@@ -551,7 +551,7 @@
       projectTaskFilter: 'all', // 'all' | 'todo' | 'inProgress' | 'blocked' | 'done' | 'overdue'
       todayDate: todayISO(),
       todayFilter: 'all',       // 'all' | 'active' | 'overdue' | 'updated'
-      reportProjectId: 'all',
+      reportProjectId: null,
       reportMode: 'pdf',        // 'pdf' | 'png'
       reportIncludePhotos: true,
       reportIncludeLogs: true,
@@ -1173,9 +1173,9 @@
     }
 
     function getReportData() {
-      const selectedProjects = ui.reportProjectId === 'all'
-        ? data.projects
-        : data.projects.filter(p => p.id === ui.reportProjectId);
+      // Mỗi báo cáo chỉ gồm một dự án
+      if (!getProject(ui.reportProjectId)) ui.reportProjectId = data.projects[0]?.id ?? null;
+      const selectedProjects = data.projects.filter(p => p.id === ui.reportProjectId);
 
       const projectsFiltered = selectedProjects.map(p => ({
         ...p,
@@ -1192,15 +1192,21 @@
       const blocked = flatTasks.filter(x => x.task.status === 'blocked').length;
       const overdue = flatTasks.filter(x => isOverdue(x.task)).length;
       const avgProgress = total === 0 ? 0 : Math.round(flatTasks.reduce((s, x) => s + (x.task.status === 'done' ? 100 : (x.task.progress || 0)), 0) / total);
-      const title = ui.reportProjectId === 'all'
-        ? 'BÁO CÁO TỔNG HỢP TẤT CẢ DỰ ÁN'
-        : `BÁO CÁO DỰ ÁN: ${(projectsFiltered[0]?.name || '').toUpperCase()}`;
+      const title = `BÁO CÁO DỰ ÁN: ${(projectsFiltered[0]?.name || '').toUpperCase()}`;
 
       return { projects: projectsFiltered, flatTasks, total, done, inProgress, blocked, overdue, avgProgress, title };
     }
 
     function renderReportsTab() {
       const rpt = getReportData();
+      if (!rpt.projects.length) {
+        return `
+          <div class="px-4 pt-4 space-y-4">
+            <h1 class="text-xl font-bold tracking-tight text-[var(--foreground)]">Xuất báo cáo</h1>
+            <div class="p-8 text-center rounded-2xl bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">Chưa có dự án để xuất báo cáo. Hãy tạo dự án ở tab “Dự án”.</div>
+          </div>
+        `;
+      }
 
       return `
         <div class="px-4 pt-4 space-y-4">
@@ -1219,9 +1225,8 @@
             <!-- Options Card -->
             <div class="p-3.5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
               <div class="flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
-                <label class="text-xs font-semibold text-[var(--muted-foreground)]">Phạm vi dự án</label>
+                <label class="text-xs font-semibold text-[var(--muted-foreground)]">Dự án cần báo cáo</label>
                 <select onchange="setReportProject(this.value)" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-medium text-[var(--foreground)] sm:min-w-[240px]">
-                  <option value="all" ${ui.reportProjectId === 'all' ? 'selected' : ''}>Tất cả dự án (${data.projects.length})</option>
                   ${data.projects.map(p => `<option value="${p.id}" ${ui.reportProjectId === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
                 </select>
               </div>
@@ -1291,7 +1296,7 @@
                 <thead>
                   <tr>
                     <th class="col-fit" style="text-align:center">#</th>
-                    <th class="col-wide">Công việc / Dự án</th>
+                    <th class="col-wide">Công việc</th>
                     <th class="col-fit" style="text-align:center">Hạn</th>
                     <th class="col-fit" style="text-align:center">Tình trạng</th>
                     <th class="col-fit" style="text-align:right">%</th>
@@ -1301,7 +1306,7 @@
                 <tbody>
                   ${rpt.flatTasks.length === 0 ? `
                     <tr><td colspan="6" style="text-align:center;color:#64748b;padding:12px">Không có công việc nào trong phạm vi báo cáo.</td></tr>
-                  ` : rpt.flatTasks.map(({ project, task }, i) => {
+                  ` : rpt.flatTasks.map(({ task }, i) => {
                     const ov = isOverdue(task);
                     const sLabel = ov ? 'Quá hạn' : (task.status === 'done' ? 'Xong' : (STATUS[task.status]?.short || ''));
                     const sColor = ov ? '#b91c1c' : (STATUS[task.status]?.fg || '#334155');
@@ -1311,7 +1316,6 @@
                         <td class="col-fit" style="text-align:center;color:#475569;padding:4px">${i + 1}</td>
                         <td class="col-wide">
                           <div style="font-weight:700;color:#0f172a;line-height:1.35">${esc(task.title)}</div>
-                          <div style="color:#64748b;margin-top:2px;line-height:1.25">${esc(project.name)}</div>
                         </td>
                         <td class="col-fit" style="text-align:center;color:#334155;font-variant-numeric:tabular-nums;padding:4px 5px">${formatVNShort(task.deadline)}</td>
                         <td class="col-fit" style="text-align:center;padding:4px 5px"><span style="display:inline-block;padding:1px 5px;border-radius:999px;font-weight:700;background:${sBg};color:${sColor};line-height:1.25">${sLabel}</span></td>
@@ -1894,7 +1898,7 @@
     function deleteProject(id) {
       const p = getProject(id);
       if (!p || !confirm(`Xóa dự án “${p.name}” cùng ${p.tasks.length} công việc, nhật ký và ảnh?`)) return;
-      if (ui.reportProjectId === id) ui.reportProjectId = 'all';
+      if (ui.reportProjectId === id) ui.reportProjectId = null;
       data.projects = data.projects.filter(p => p.id !== id);
       saveState();
       ui.selectedProjectId = null;
@@ -2145,25 +2149,23 @@
       grid(y, 44);
       const hf = 'bold 17px sans-serif';
       text('#', PAD + col.stt / 2, y + 28, hf, '#1e293b', 'center');
-      text('Công việc / Dự án', xTask + 14, y + 28, hf, '#1e293b');
+      text('Công việc', xTask + 14, y + 28, hf, '#1e293b');
       text('Hạn', xDue + col.due / 2, y + 28, hf, '#1e293b', 'center');
       text('Tình trạng', xStatus + col.status / 2, y + 28, hf, '#1e293b', 'center');
       text('%', xIssue - 10, y + 28, hf, '#1e293b', 'right');
       text('Vướng mắc', xIssue + 12, y + 28, hf, '#1e293b');
       y += 44;
 
-      rpt.flatTasks.forEach(({ project, task }, i) => {
+      rpt.flatTasks.forEach(({ task }, i) => {
         const titles = wrap(task.title, colTask - 28, 'bold 20px sans-serif');
-        const names = wrap(project.name, colTask - 28, '16px sans-serif');
         const issues = wrap(openIssue(task) || '—', col.issue - 24, '16px sans-serif');
-        const h = Math.max(titles.length * 26 + names.length * 21, issues.length * 22) + 20;
+        const h = Math.max(titles.length * 26, issues.length * 22) + 26;
         ctx.fillStyle = i % 2 ? '#f8fafc' : '#ffffff';
         ctx.fillRect(PAD, y, CW, h);
         grid(y, h);
         const mid = y + h / 2 + 6;
         text(String(i + 1), PAD + col.stt / 2, mid, '17px sans-serif', '#475569', 'center');
         titles.forEach((l, k) => text(l, xTask + 14, y + 28 + k * 26, 'bold 20px sans-serif', '#0f172a'));
-        names.forEach((l, k) => text(l, xTask + 14, y + 28 + titles.length * 26 + k * 21, '16px sans-serif', '#64748b'));
         const ov = isOverdue(task);
         const label = ov ? 'Quá hạn' : (task.status === 'done' ? 'Xong' : STATUS[task.status].short);
         text(formatVNShort(task.deadline), xDue + col.due / 2, mid, '17px sans-serif', '#334155', 'center');
