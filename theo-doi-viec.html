@@ -1,0 +1,2217 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Theo Dõi Việc</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f4f6f8; --foreground: #0f172a; --card: #ffffff; --border: #dbe1e8;
+      --primary: #0f766e; --primary-foreground: #ffffff; --muted-foreground: #5b6878; --success: #16a34a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1220; --foreground: #e8edf5; --card: #141d2e; --border: #2a3750;
+        --primary: #2dd4bf; --primary-foreground: #06251f; --muted-foreground: #9aa8bd; --success: #22c55e;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* A4 Report Paper (always crisp print-like white paper) */
+    .a4-paper {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.14);
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .a4-paper table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: auto;
+    }
+    .a4-paper th, .a4-paper td {
+      border: 1px solid #cbd5e1;
+      padding: 5px 6px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    .a4-paper th {
+      background: #f1f5f9;
+      color: #1e293b;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .a4-paper .col-fit {
+      width: 1%;
+      white-space: nowrap;
+      padding-left: 5px;
+      padding-right: 5px;
+    }
+    .a4-paper .col-wide {
+      width: 99%;
+      padding-left: 8px;
+      padding-right: 8px;
+      vertical-align: top;
+    }
+
+    input, textarea, select {
+      pointer-events: auto !important;
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      caret-color: var(--primary);
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 22%, transparent);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-sheet { animation: slideUp 0.16s ease-out; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #ffffff !important; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .overflow-x-auto { overflow: visible !important; }
+      main { padding: 0 !important; }
+      .no-print { display: none !important; }
+      .print-only-full {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      .a4-paper {
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+  <style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.collapse{visibility:collapse}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.bottom-0{bottom:0}.bottom-20{bottom:5rem}.left-0{left:0}.left-1\/2{left:50%}.right-0{right:0}.right-0\.5{right:.125rem}.right-1\.5{right:.375rem}.top-0\.5{top:.125rem}.top-1\.5{top:.375rem}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.ml-auto{margin-left:auto}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-3{margin-top:.75rem}.line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.block{display:block}.inline{display:inline}.flex{display:flex}.inline-flex{display:inline-flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-1\.5{height:.375rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2{height:.5rem}.h-2\.5{height:.625rem}.h-20{height:5rem}.h-28{height:7rem}.h-3{height:.75rem}.h-3\.5{height:.875rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-9{height:2.25rem}.h-full{height:100%}.max-h-full{max-height:100%}.min-h-screen{min-height:100vh}.w-1\.5{width:.375rem}.w-10{width:2.5rem}.w-16{width:4rem}.w-2{width:.5rem}.w-2\.5{width:.625rem}.w-20{width:5rem}.w-24{width:6rem}.w-3{width:.75rem}.w-3\.5{width:.875rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-9{width:2.25rem}.w-full{width:100%}.min-w-0{min-width:0}.min-w-\[160px\]{min-width:160px}.max-w-3xl{max-width:48rem}.max-w-\[65\%\]{max-width:65%}.max-w-full{max-width:100%}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.scale-110{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.scale-110{--tw-scale-x:1.1;--tw-scale-y:1.1}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.cursor-zoom-in{cursor:zoom-in}.cursor-zoom-out{cursor:zoom-out}.list-disc{list-style-type:disc}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-x-2\.5{-moz-column-gap:.625rem;column-gap:.625rem}.gap-x-4{-moz-column-gap:1rem;column-gap:1rem}.gap-y-1{row-gap:.25rem}.gap-y-2{row-gap:.5rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-\[\#0f172a\]{--tw-border-opacity:1;border-color:rgb(15 23 42/var(--tw-border-opacity,1))}.border-\[\#bbf7d0\]{--tw-border-opacity:1;border-color:rgb(187 247 208/var(--tw-border-opacity,1))}.border-\[\#bfdbfe\]{--tw-border-opacity:1;border-color:rgb(191 219 254/var(--tw-border-opacity,1))}.border-\[\#cbd5e1\]{--tw-border-opacity:1;border-color:rgb(203 213 225/var(--tw-border-opacity,1))}.border-\[\#e2e8f0\]{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.border-\[\#fecaca\]{--tw-border-opacity:1;border-color:rgb(254 202 202/var(--tw-border-opacity,1))}.border-\[var\(--border\)\]{border-color:var(--border)}.border-transparent{border-color:transparent}.bg-\[\#0f172a\]{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-\[\#0f172a\]\/70{background-color:rgba(15,23,42,.7)}.bg-\[\#0f172a\]\/80{background-color:rgba(15,23,42,.8)}.bg-\[\#dbeafe\]{--tw-bg-opacity:1;background-color:rgb(219 234 254/var(--tw-bg-opacity,1))}.bg-\[\#dcfce7\]{--tw-bg-opacity:1;background-color:rgb(220 252 231/var(--tw-bg-opacity,1))}.bg-\[\#f8fafc\]{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-\[\#fee2e2\]{--tw-bg-opacity:1;background-color:rgb(254 226 226/var(--tw-bg-opacity,1))}.bg-\[var\(--background\)\]{background-color:var(--background)}.bg-\[var\(--card\)\]{background-color:var(--card)}.bg-\[var\(--primary\)\]{background-color:var(--primary)}.bg-black\/85{background-color:rgba(0,0,0,.85)}.object-cover{-o-object-fit:cover;object-fit:cover}.p-1{padding:.25rem}.p-2{padding:.5rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.pb-0\.5{padding-bottom:.125rem}.pb-1{padding-bottom:.25rem}.pb-24{padding-bottom:6rem}.pb-3{padding-bottom:.75rem}.pl-4{padding-left:1rem}.pt-0\.5{padding-top:.125rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.pt-3{padding-top:.75rem}.pt-4{padding-top:1rem}.text-center{text-align:center}.text-right{text-align:right}.text-2xl{font-size:1.5rem;line-height:2rem}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-.025em}.tracking-wide{letter-spacing:.025em}.tracking-wider{letter-spacing:.05em}.text-\[\#0d9488\]{--tw-text-opacity:1;color:rgb(13 148 136/var(--tw-text-opacity,1))}.text-\[\#0f172a\]{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.text-\[\#15803d\]{--tw-text-opacity:1;color:rgb(21 128 61/var(--tw-text-opacity,1))}.text-\[\#166534\]{--tw-text-opacity:1;color:rgb(22 101 52/var(--tw-text-opacity,1))}.text-\[\#1d4ed8\]{--tw-text-opacity:1;color:rgb(29 78 216/var(--tw-text-opacity,1))}.text-\[\#1e40af\]{--tw-text-opacity:1;color:rgb(30 64 175/var(--tw-text-opacity,1))}.text-\[\#334155\]{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-\[\#475569\]{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-\[\#64748b\]{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-\[\#991b1b\]{--tw-text-opacity:1;color:rgb(153 27 27/var(--tw-text-opacity,1))}.text-\[\#b91c1c\]{--tw-text-opacity:1;color:rgb(185 28 28/var(--tw-text-opacity,1))}.text-\[\#f8fafc\]{--tw-text-opacity:1;color:rgb(248 250 252/var(--tw-text-opacity,1))}.text-\[var\(--foreground\)\]{color:var(--foreground)}.text-\[var\(--muted-foreground\)\]{color:var(--muted-foreground)}.text-\[var\(--primary\)\]{color:var(--primary)}.text-\[var\(--primary-foreground\)\]{color:var(--primary-foreground)}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.accent-\[var\(--primary\)\]{accent-color:var(--primary)}.opacity-80{opacity:.8}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-2xl,.shadow-lg{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.outline{outline-style:solid}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.ring-\[var\(--foreground\)\]{--tw-ring-color:var(--foreground)}.ring-offset-2{--tw-ring-offset-width:2px}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.hover\:border-\[var\(--primary\)\]:hover{border-color:var(--primary)}.hover\:bg-\[var\(--background\)\]:hover{background-color:var(--background)}.hover\:bg-\[var\(--card\)\]:hover{background-color:var(--card)}.hover\:text-\[var\(--foreground\)\]:hover{color:var(--foreground)}.hover\:opacity-80:hover{opacity:.8}.hover\:opacity-90:hover{opacity:.9}@media (min-width:640px){.sm\:inline{display:inline}.sm\:min-w-\[240px\]{min-width:240px}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:p-5{padding:1.25rem}.sm\:p-7{padding:1.75rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}}</style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+  <div id="app" class="min-h-screen flex flex-col"></div>
+  <div id="modal-root" class="no-print"></div>
+  <input type="file" id="restore-input" accept="application/json,.json" hidden />
+  <div id="toast-root" class="no-print fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTS & HELPERS
+    // =========================================================================
+    const STORAGE_KEY = 'theo_doi_viec_preview_v1';
+
+    const STATUS = {
+      todo:       { key: 'todo',       label: 'Chưa làm',  short: 'Chưa làm',  bg: '#f1f5f9', fg: '#475569', dot: '#64748b' },
+      inProgress: { key: 'inProgress', label: 'Đang làm',  short: 'Đang làm',  bg: '#dbeafe', fg: '#1d4ed8', dot: '#2563eb' },
+      blocked:    { key: 'blocked',    label: 'Tạm dừng',  short: 'Tạm dừng',  bg: '#fef3c7', fg: '#b45309', dot: '#d97706' },
+      done:       { key: 'done',       label: 'Hoàn thành',short: 'Hoàn thành',bg: '#dcfce7', fg: '#15803d', dot: '#16a34a' },
+    };
+
+    const PRIORITY = {
+      high:   { key: 'high',   label: 'Cao',        fg: '#dc2626', bg: '#fee2e2' },
+      normal: { key: 'normal', label: 'Trung bình', fg: '#2563eb', bg: '#dbeafe' },
+      low:    { key: 'low',    label: 'Thấp',       fg: '#64748b', bg: '#f1f5f9' },
+    };
+
+    const PROJECT_COLORS = [
+      '#0d9488', '#2563eb', '#d97706', '#e11d48', '#059669', '#4f46e5'
+    ];
+
+    function uid(prefix = 'id') {
+      return prefix + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return toISODate(d);
+    }
+
+    function addDaysISO(baseISO, offset) {
+      const d = parseISO(baseISO);
+      d.setDate(d.getDate() + offset);
+      return toISODate(d);
+    }
+
+    function toISODate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseISO(str) {
+      const [y, m, d] = (str || todayISO()).split('-').map(Number);
+      return new Date(y, (m || 1) - 1, d || 1);
+    }
+
+    function formatVNDate(iso) {
+      if (!iso) return '—';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatVNShort(iso) {
+      if (!iso) return '—';
+      const [, m, d] = iso.split('-');
+      return `${d}/${m}`;
+    }
+
+    function formatVNCompact(iso) {
+      if (!iso) return '—';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${String(y).slice(-2)}`;
+    }
+
+    function formatWeekdayVN(iso) {
+      const today = todayISO();
+      if (iso === today) return 'Hôm nay';
+      if (iso === addDaysISO(today, -1)) return 'Hôm qua';
+      if (iso === addDaysISO(today, 1)) return 'Ngày mai';
+      const names = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+      return names[parseISO(iso).getDay()];
+    }
+
+    function daysDiffFromToday(iso) {
+      const a = parseISO(todayISO());
+      const b = parseISO(iso);
+      return Math.round((b - a) / 86400000);
+    }
+
+    function isOverdue(task) {
+      if (!task.deadline || task.status === 'done') return false;
+      return task.deadline < todayISO();
+    }
+
+    function dueLabel(task) {
+      if (!task.deadline) return { text: 'Không hạn', urgent: false, overdue: false };
+      if (task.status === 'done') return { text: 'Xong · ' + formatVNShort(task.deadline), urgent: false, overdue: false };
+      const diff = daysDiffFromToday(task.deadline);
+      if (diff < 0) return { text: `Quá hạn ${Math.abs(diff)} ngày`, urgent: true, overdue: true };
+      if (diff === 0) return { text: 'Hạn hôm nay', urgent: true, overdue: false };
+      if (diff === 1) return { text: 'Ngày mai', urgent: true, overdue: false };
+      if (diff <= 3) return { text: `Còn ${diff} ngày`, urgent: false, overdue: false };
+      return { text: `Hạn ${formatVNShort(task.deadline)}`, urgent: false, overdue: false };
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Generate clean sample inline SVG data-URL photos so preview looks rich offline
+    function makeSamplePhoto(title, subtitle, c1, c2, badgeText) {
+      title = esc(title); subtitle = esc(subtitle);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${c1}"/>
+            <stop offset="100%" stop-color="${c2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="480" height="320" fill="url(#g)"/>
+        <rect x="28" y="28" width="424" height="264" rx="14" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+        <circle cx="385" cy="90" r="34" fill="rgba(255,255,255,0.18)"/>
+        <path d="M56 226 L160 132 L248 200 L318 152 L424 226 Z" fill="rgba(255,255,255,0.22)"/>
+        <rect x="46" y="48" width="128" height="30" rx="15" fill="rgba(15,23,42,0.55)"/>
+        <text x="110" y="68" font-family="sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">${badgeText}</text>
+        <text x="48" y="258" font-family="sans-serif" font-size="22" font-weight="700" fill="#ffffff">${title}</text>
+        <text x="48" y="282" font-family="sans-serif" font-size="14" fill="rgba(255,255,255,0.9)">${subtitle}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function buildSeedData() {
+      const t = todayISO();
+      return {
+        projects: [
+          {
+            id: 'proj_1',
+            name: 'Cải tạo cửa hàng Quận 1',
+            description: 'Theo dõi tiến độ thi công nội thất, điện nước và bảng hiệu mặt tiền trước ngày khai trương.',
+            color: '#0d9488',
+            dueDate: addDaysISO(t, 7),
+            tasks: [
+              {
+                id: 'task_1',
+                title: 'Lắp đặt hệ thống đèn trần & ray rọi',
+                description: 'Hoàn thiện 18 đèn ray khu trưng bày và đèn ấm khu quầy thu ngân.',
+                deadline: addDaysISO(t, 1),
+                status: 'inProgress',
+                progress: 70,
+                priority: 'high',
+                photos: [
+                  makeSamplePhoto('Đèn ray khu chính', 'Đã đi dây & lắp 12/18 bóng', '#0f766e', '#14b8a6', 'ẢNH MẪU 1'),
+                  makeSamplePhoto('Quầy thu ngân', 'Kiểm tra nguồn cấp 220V ổn định', '#1e40af', '#3b82f6', 'ẢNH MẪU 2')
+                ],
+                logs: [
+                  {
+                    id: 'log_1',
+                    date: t,
+                    note: 'Đã lắp xong 12 bóng ray rọi khu trung tâm. Còn 6 bóng khu thử đồ hẹn sáng mai hoàn tất.',
+                    statusAfter: 'inProgress',
+                    progress: 70,
+                    photos: [makeSamplePhoto('Cập nhật hôm nay', 'Hoàn tất 70% hạng mục chiếu sáng', '#0369a1', '#0ea5e9', 'TIẾN ĐỘ')]
+                  },
+                  {
+                    id: 'log_2',
+                    date: addDaysISO(t, -1),
+                    note: 'Đi xong ống gen và kéo dây chờ trên trần thạch cao.',
+                    statusAfter: 'inProgress',
+                    progress: 40,
+                    photos: []
+                  }
+                ]
+              },
+              {
+                id: 'task_2',
+                title: 'Thi công bảng hiệu mặt tiền LED',
+                description: 'Cần xác nhận lại màu ánh sáng chữ nổi với bên quảng cáo.',
+                deadline: addDaysISO(t, -1),
+                status: 'blocked',
+                progress: 50,
+                priority: 'high',
+                photos: [
+                  makeSamplePhoto('Khung sắt mặt tiền', 'Chờ phê duyệt mẫu mica chữ nổi', '#b45309', '#f59e0b', 'CHỜ DUYỆT')
+                ],
+                logs: [
+                  {
+                    id: 'log_3',
+                    date: addDaysISO(t, -1),
+                    note: 'Tạm dừng vì nhà cung cấp giao thiếu adapter 12V. Đã hẹn giao bù trưa mai.',
+                    statusAfter: 'blocked',
+                    progress: 50,
+                    photos: []
+                  }
+                ]
+              },
+              {
+                id: 'task_3',
+                title: 'Sơn hoàn thiện tường & vách gỗ',
+                description: 'Sơn 2 lớp màu trắng kem mã #F6F3EE toàn bộ khu vực bán hàng.',
+                deadline: addDaysISO(t, -2),
+                status: 'done',
+                progress: 100,
+                priority: 'normal',
+                photos: [
+                  makeSamplePhoto('Bề mặt tường hoàn thiện', 'Đã nghiệm thu sáng 2 lớp sơn', '#15803d', '#22c55e', 'ĐÃ XONG')
+                ],
+                logs: [
+                  {
+                    id: 'log_4',
+                    date: addDaysISO(t, -2),
+                    note: 'Đã sơn xong lớp 2 và dọn vệ sinh bề mặt. Đạt yêu cầu nghiệm thu.',
+                    statusAfter: 'done',
+                    progress: 100,
+                    photos: []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'proj_2',
+            name: 'Chuẩn bị hàng hóa Tết 2027',
+            description: 'Kiểm kê kho, thiết kế hộp quà và xác nhận lịch giao hàng với đối tác.',
+            color: '#2563eb',
+            dueDate: addDaysISO(t, 14),
+            tasks: [
+              {
+                id: 'task_4',
+                title: 'Chốt thiết kế hộp quà & tem nhãn',
+                description: 'Hoàn tất file in ấn với nhà in trước cuối tuần.',
+                deadline: addDaysISO(t, 0),
+                status: 'inProgress',
+                progress: 85,
+                priority: 'high',
+                photos: [],
+                logs: [
+                  {
+                    id: 'log_5',
+                    date: t,
+                    note: 'Đã duyệt bản mockup đỏ đô, chỉ cần chỉnh lại kích thước mã QR mặt sau.',
+                    statusAfter: 'inProgress',
+                    progress: 85,
+                    photos: []
+                  }
+                ]
+              },
+              {
+                id: 'task_5',
+                title: 'Kiểm kê tồn kho đợt 1',
+                description: 'Đối chiếu số lượng thực tế tại kho Bình Tân và cập nhật bảng theo dõi.',
+                deadline: addDaysISO(t, 4),
+                status: 'todo',
+                progress: 0,
+                priority: 'normal',
+                photos: [],
+                logs: []
+              }
+            ]
+          }
+        ]
+      };
+    }
+
+    // Dữ liệu nằm trong IndexedDB (đủ chỗ cho ảnh); localStorage chỉ là phương án dự phòng.
+    let db = null;
+    let storageLocked = false;   // true khi đọc lỗi: không ghi đè lên dữ liệu cũ
+    let saveState_chain = Promise.resolve();
+    const channel = 'BroadcastChannel' in window ? new BroadcastChannel('theo_doi_viec') : null;
+
+    function openDB() {
+      return new Promise(resolve => {
+        try {
+          const req = indexedDB.open('theo_doi_viec', 1);
+          req.onupgradeneeded = () => req.result.createObjectStore('kv');
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+
+    function idbRead() {
+      return new Promise((resolve, reject) => {
+        const req = db.transaction('kv').objectStore('kv').get('state');
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function idbWrite(value) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('kv', 'readwrite');
+        tx.objectStore('kv').put(value, 'state');
+        tx.oncomplete = () => resolve();
+        tx.onerror = tx.onabort = () => reject(tx.error);
+      });
+    }
+
+    // Chuẩn hóa dữ liệu đọc từ bộ nhớ hoặc file sao lưu: bỏ mọi giá trị không hợp lệ.
+    function sanitize(raw) {
+      const str = v => typeof v === 'string' ? v : '';
+      const id = (v, p) => /^[A-Za-z0-9_-]{1,40}$/.test(str(v)) ? v : uid(p);
+      const date = v => /^\d{4}-\d{2}-\d{2}$/.test(str(v)) ? v : '';
+      const pct = v => Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+      const status = v => Object.prototype.hasOwnProperty.call(STATUS, v) ? v : 'todo';
+      const list = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [];
+      const photos = v => (Array.isArray(v) ? v : []).filter(x => /^data:image\/(jpeg|png|webp|gif|svg\+xml)[;,]/.test(str(x)));
+      return {
+        projects: list(raw?.projects).map(p => ({
+          id: id(p.id, 'proj'),
+          name: str(p.name),
+          description: str(p.description),
+          color: /^#[0-9a-fA-F]{6}$/.test(str(p.color)) ? p.color : PROJECT_COLORS[0],
+          dueDate: date(p.dueDate),
+          tasks: list(p.tasks).map(t => ({
+            id: id(t.id, 'task'),
+            title: str(t.title),
+            description: str(t.description),
+            deadline: date(t.deadline),
+            status: status(t.status),
+            progress: pct(t.progress),
+            priority: Object.prototype.hasOwnProperty.call(PRIORITY, t.priority) ? t.priority : 'normal',
+            photos: photos(t.photos),
+            logs: list(t.logs).map(l => ({
+              id: id(l.id, 'log'),
+              date: date(l.date) || todayISO(),
+              note: str(l.note),
+              statusAfter: status(l.statusAfter),
+              progress: pct(l.progress),
+              photos: photos(l.photos),
+            })),
+          })),
+        })),
+      };
+    }
+
+    async function loadState() {
+      db = await openDB();
+      try {
+        if (db) {
+          const stored = await idbRead();
+          if (stored) return sanitize(stored);
+        }
+        // Chuyển dữ liệu từ bản chạy thử (localStorage) nếu có
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return sanitize(JSON.parse(raw));
+      } catch (e) {
+        console.error(e);
+        storageLocked = true;
+        showToast('Không đọc được dữ liệu đã lưu. Tải lại trang trước khi nhập tiếp.');
+      }
+      return { projects: [] };
+    }
+
+    function saveState() {
+      if (storageLocked) {
+        showToast('Chưa lưu được: hãy tải lại trang.');
+        return;
+      }
+      const snapshot = JSON.parse(JSON.stringify(data));
+      saveState_chain = saveState_chain.then(async () => {
+        if (db) await idbWrite(snapshot);
+        else localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+        channel?.postMessage('saved');
+      }).catch(e => {
+        console.error(e);
+        showToast('KHÔNG LƯU ĐƯỢC (bộ nhớ đầy hoặc bị chặn). Hãy bấm Sao lưu ngay.');
+      });
+    }
+
+    // Đồng bộ khi mở app ở nhiều thẻ, tránh thẻ này ghi đè thẻ kia
+    if (channel) channel.onmessage = async () => {
+      if (!db) return;
+      data = sanitize(await idbRead());
+      if (!ui.editor) render();
+    };
+
+    function backupData() {
+      const blob = new Blob([JSON.stringify({ app: 'theo_doi_viec', version: 1, data })], { type: 'application/json' });
+      downloadBlob(blob, `theo-doi-viec-sao-luu-${todayISO()}.json`);
+      showToast('Đã tạo file sao lưu');
+    }
+
+    function downloadBlob(blob, name) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
+    }
+
+    async function restoreData(file) {
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (parsed?.app !== 'theo_doi_viec' || !Array.isArray(parsed.data?.projects)) throw new Error('format');
+        const next = sanitize(parsed.data);
+        if (!confirm(`Khôi phục ${next.projects.length} dự án từ file? Toàn bộ dữ liệu hiện tại sẽ bị thay thế.`)) return;
+        data = next;
+        storageLocked = false;
+        saveState();
+        Object.assign(ui, { selectedProjectId: null, selectedTaskId: null, editor: null, reportProjectId: 'all' });
+        render();
+        showToast('Đã khôi phục dữ liệu');
+      } catch (e) {
+        showToast('File sao lưu không hợp lệ');
+      }
+    }
+
+    function loadSample() {
+      if (data.projects.length > 0) return;
+      data = buildSeedData();
+      saveState();
+      render();
+    }
+
+    // =========================================================================
+    // APP STATE
+    // =========================================================================
+    let data = { projects: [] };
+    let ui = {
+      tab: 'projects',          // 'projects' | 'today' | 'reports'
+      selectedProjectId: null,  // when inside Project Detail
+      selectedTaskId: null,     // when inside Task Detail
+      projectTaskFilter: 'all', // 'all' | 'todo' | 'inProgress' | 'blocked' | 'done' | 'overdue'
+      todayDate: todayISO(),
+      todayFilter: 'all',       // 'all' | 'active' | 'overdue' | 'updated'
+      reportProjectId: 'all',
+      reportMode: 'pdf',        // 'pdf' | 'png'
+      reportIncludePhotos: true,
+      reportIncludeLogs: true,
+      reportOnlyUnfinished: false,
+      editor: null,             // null | { type: 'dailyUpdate'|'taskForm'|'projectForm', ... }
+    };
+    let editorDraft = null;
+    let editorError = '';
+
+    function getProject(id) {
+      return data.projects.find(p => p.id === id) || null;
+    }
+
+    function getTask(projId, taskId) {
+      const p = getProject(projId);
+      return p ? (p.tasks.find(t => t.id === taskId) || null) : null;
+    }
+
+    function calcProjectStats(p) {
+      const total = p.tasks.length;
+      const done = p.tasks.filter(t => t.status === 'done').length;
+      const inProgress = p.tasks.filter(t => t.status === 'inProgress').length;
+      const blocked = p.tasks.filter(t => t.status === 'blocked').length;
+      const todo = p.tasks.filter(t => t.status === 'todo').length;
+      const overdue = p.tasks.filter(isOverdue).length;
+      const avgProgress = total === 0 ? 0 : Math.round(p.tasks.reduce((s, t) => s + (t.status === 'done' ? 100 : (t.progress || 0)), 0) / total);
+      return { total, done, inProgress, blocked, todo, overdue, avgProgress };
+    }
+
+    function allTasksFlat() {
+      const list = [];
+      for (const p of data.projects) {
+        for (const t of p.tasks) {
+          list.push({ project: p, task: t });
+        }
+      }
+      return list;
+    }
+
+    // Toast notification
+    let toastTimer = null;
+    function showToast(msg) {
+      const root = document.getElementById('toast-root');
+      root.innerHTML = `<div class="px-4 py-2 rounded-full bg-[#0f172a] text-[#f8fafc] text-xs font-medium shadow-lg whitespace-nowrap">${esc(msg)}</div>`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { root.innerHTML = ''; }, 2400);
+    }
+
+    // Icons (clean 20px strokes)
+    const ICON = {
+      folder: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`,
+      calendarCheck: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>`,
+      fileText: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+      plus: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+      back: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`,
+      chevLeft: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`,
+      chevRight: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`,
+      image: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
+      camera: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
+      trash: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`,
+      edit: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+      download: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+      printer: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>`,
+      phone: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>`,
+      clock: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+      refresh: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>`,
+      x: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+    };
+
+    function statusBadge(statusKey, overdue = false) {
+      if (overdue && statusKey !== 'done') {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap" style="background:#fee2e2;color:#b91c1c"><span class="w-1.5 h-1.5 rounded-full" style="background:#dc2626"></span>Quá hạn</span>`;
+      }
+      const s = STATUS[statusKey] || STATUS.todo;
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap" style="background:${s.bg};color:${s.fg}"><span class="w-1.5 h-1.5 rounded-full" style="background:${s.dot}"></span>${s.short}</span>`;
+    }
+
+    // =========================================================================
+    // RENDER ROOT
+    // =========================================================================
+    function render() {
+      const app = document.getElementById('app');
+      const wrapClass = 'w-full max-w-3xl mx-auto flex flex-col flex-1';
+
+      let bodyHtml = '';
+      if (ui.editor) {
+        if (ui.editor.type === 'dailyUpdate') bodyHtml = renderDailyUpdateView();
+        else if (ui.editor.type === 'taskForm') bodyHtml = renderTaskFormView();
+        else if (ui.editor.type === 'projectForm') bodyHtml = renderProjectFormView();
+      } else if (ui.selectedTaskId && ui.selectedProjectId) {
+        bodyHtml = renderTaskDetail();
+      } else if (ui.selectedProjectId) {
+        bodyHtml = renderProjectDetail();
+      } else if (ui.tab === 'projects') {
+        bodyHtml = renderProjectsTab();
+      } else if (ui.tab === 'today') {
+        bodyHtml = renderTodayTab();
+      } else {
+        bodyHtml = renderReportsTab();
+      }
+
+      const showBottomNav = !(ui.editor || ui.selectedProjectId || ui.selectedTaskId);
+
+      app.innerHTML = `
+        <div class="${wrapClass} print-only-full">
+          <!-- Data bar -->
+          <div class="no-print px-4 py-2 bg-[var(--card)] border-b border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+            <span class="truncate text-[var(--muted-foreground)]">Dữ liệu lưu trên máy này</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="backupData()" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">Sao lưu</button>
+              <button onclick="document.getElementById('restore-input').click()" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">Khôi phục</button>
+            </div>
+          </div>
+
+          <!-- Main Content -->
+          <main class="flex-1 pb-24 print-only-full">
+            ${bodyHtml}
+          </main>
+
+          ${showBottomNav ? renderBottomNav() : ''}
+        </div>
+      `;
+    }
+
+    function renderBottomNav() {
+      const items = [
+        { id: 'projects', label: 'Dự án', icon: ICON.folder },
+        { id: 'today',    label: 'Hôm nay', icon: ICON.calendarCheck },
+        { id: 'reports',  label: 'Báo cáo', icon: ICON.fileText },
+      ];
+      return `
+        <nav class="no-print fixed bottom-0 left-0 right-0 z-30 bg-[var(--card)] border-t border-[var(--border)]">
+          <div class="max-w-3xl mx-auto grid grid-cols-3 h-16">
+            ${items.map(it => {
+              const active = ui.tab === it.id;
+              return `
+                <button onclick="switchTab('${it.id}')" class="flex flex-col items-center justify-center gap-1 cursor-pointer transition-colors ${active ? 'text-[var(--primary)] font-semibold' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
+                  <span class="${active ? 'px-4 py-1 rounded-full' : 'px-4 py-1'}" style="${active ? 'background:color-mix(in srgb, var(--primary) 14%, transparent)' : ''}">${it.icon}</span>
+                  <span class="text-xs leading-none">${it.label}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </nav>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 1: DỰ ÁN (PROJECTS)
+    // =========================================================================
+    function renderProjectsTab() {
+      const all = allTasksFlat();
+      const totalProj = data.projects.length;
+      const activeTasks = all.filter(x => x.task.status !== 'done').length;
+      const overdueTasks = all.filter(x => isOverdue(x.task)).length;
+      const updatedToday = all.filter(x => x.task.logs.some(l => l.date === todayISO())).length;
+
+      return `
+        <div class="px-4 pt-4 space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-bold tracking-tight text-[var(--foreground)]">Theo Dõi Việc</h1>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${formatWeekdayVN(todayISO())}, ${formatVNDate(todayISO())}</p>
+            </div>
+            <button onclick="openProjectModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shadow-sm hover:opacity-90 cursor-pointer shrink-0">
+              ${ICON.plus}<span>Dự án mới</span>
+            </button>
+          </div>
+
+          <!-- KPI Summary Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">Dự án</div>
+              <div class="text-xl font-bold tabular-nums mt-0.5 text-[var(--foreground)]">${totalProj}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">Chưa hoàn thành</div>
+              <div class="text-xl font-bold tabular-nums mt-0.5" style="color:#2563eb">${activeTasks}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">Quá hạn</div>
+              <div class="text-xl font-bold tabular-nums mt-0.5" style="color:${overdueTasks > 0 ? '#dc2626' : 'var(--foreground)'}">${overdueTasks}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">Đã cập nhật hôm nay</div>
+              <div class="text-xl font-bold tabular-nums mt-0.5" style="color:#16a34a">${updatedToday}</div>
+            </div>
+          </div>
+
+          <!-- Project Cards -->
+          <div class="space-y-3">
+            ${data.projects.length === 0 ? `
+              <div class="p-8 text-center rounded-2xl bg-[var(--card)] border border-[var(--border)]">
+                <p class="text-sm font-medium text-[var(--foreground)]">Chưa có dự án nào</p>
+                <p class="text-xs text-[var(--muted-foreground)] mt-1">Bấm “Dự án mới” để bắt đầu ghi lại công việc và theo dõi hằng ngày.</p>
+                <button onclick="loadSample()" class="mt-3 px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-medium text-[var(--foreground)] cursor-pointer">Xem thử với dữ liệu mẫu</button>
+              </div>
+            ` : data.projects.map(p => {
+              const st = calcProjectStats(p);
+              return `
+                <div onclick="openProject('${p.id}')" class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition-all cursor-pointer space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-start gap-2.5 min-w-0">
+                      <span class="w-3 h-3 rounded-full mt-1.5 shrink-0" style="background:${p.color}"></span>
+                      <div class="min-w-0">
+                        <h2 class="text-base font-bold text-[var(--foreground)] leading-snug">${esc(p.name)}</h2>
+                        ${p.description ? `<p class="text-xs text-[var(--muted-foreground)] mt-0.5 line-clamp-2">${esc(p.description)}</p>` : ''}
+                      </div>
+                    </div>
+                    <button onclick="event.stopPropagation(); jumpToReport('${p.id}')" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-medium text-[var(--foreground)] hover:opacity-80 cursor-pointer" title="Xuất báo cáo dự án">
+                      ${ICON.fileText}<span class="hidden sm:inline">Xuất</span>
+                    </button>
+                  </div>
+
+                  <!-- Progress -->
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="text-[var(--muted-foreground)]">${st.done}/${st.total} công việc hoàn thành</span>
+                      <span class="font-bold tabular-nums text-[var(--foreground)]">${st.avgProgress}%</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-[var(--background)] overflow-hidden">
+                      <div class="h-full rounded-full transition-all" style="width:${st.avgProgress}%; background:${p.color}"></div>
+                    </div>
+                  </div>
+
+                  <!-- Status Pills -->
+                  <div class="flex flex-wrap items-center gap-2 text-xs">
+                    ${st.overdue > 0 ? `<span class="px-2 py-0.5 rounded-full font-semibold" style="background:#fee2e2;color:#b91c1c">${st.overdue} quá hạn</span>` : ''}
+                    ${st.inProgress > 0 ? `<span class="px-2 py-0.5 rounded-full font-medium" style="background:#dbeafe;color:#1d4ed8">${st.inProgress} đang làm</span>` : ''}
+                    ${st.blocked > 0 ? `<span class="px-2 py-0.5 rounded-full font-medium" style="background:#fef3c7;color:#b45309">${st.blocked} tạm dừng</span>` : ''}
+                    ${st.todo > 0 ? `<span class="px-2 py-0.5 rounded-full font-medium" style="background:#f1f5f9;color:#475569">${st.todo} chưa làm</span>` : ''}
+                    ${p.dueDate ? `<span class="ml-auto inline-flex items-center gap-1 text-[var(--muted-foreground)]">${ICON.clock}Hạn ${formatVNShort(p.dueDate)}</span>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // PROJECT DETAIL
+    // =========================================================================
+    function renderProjectDetail() {
+      const p = getProject(ui.selectedProjectId);
+      if (!p) { ui.selectedProjectId = null; return renderProjectsTab(); }
+      const st = calcProjectStats(p);
+
+      const filters = [
+        { id: 'all', label: `Tất cả (${st.total})` },
+        { id: 'overdue', label: `Quá hạn (${st.overdue})` },
+        { id: 'inProgress', label: `Đang làm (${st.inProgress})` },
+        { id: 'blocked', label: `Tạm dừng (${st.blocked})` },
+        { id: 'todo', label: `Chưa làm (${st.todo})` },
+        { id: 'done', label: `Xong (${st.done})` },
+      ];
+
+      let tasks = p.tasks.filter(t => {
+        if (ui.projectTaskFilter === 'all') return true;
+        if (ui.projectTaskFilter === 'overdue') return isOverdue(t);
+        return t.status === ui.projectTaskFilter;
+      });
+
+      // Sort: overdue first, then unfinished by deadline, then done
+      tasks.sort((a, b) => {
+        if ((a.status === 'done') !== (b.status === 'done')) return a.status === 'done' ? 1 : -1;
+        if (isOverdue(a) !== isOverdue(b)) return isOverdue(a) ? -1 : 1;
+        return (a.deadline || '9999-99-99').localeCompare(b.deadline || '9999-99-99');
+      });
+
+      return `
+        <div class="px-4 pt-3 space-y-4">
+          <!-- Top Bar -->
+          <div class="flex items-center justify-between gap-2">
+            <button onclick="closeProject()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl hover:bg-[var(--card)] text-[var(--foreground)] text-sm font-medium cursor-pointer">
+              ${ICON.back}<span>Dự án</span>
+            </button>
+            <div class="flex items-center gap-1.5">
+              <button onclick="jumpToReport('${p.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] hover:opacity-80 cursor-pointer">
+                ${ICON.fileText}<span>Xuất PDF/Ảnh</span>
+              </button>
+              <button onclick="openProjectModal('${p.id}')" class="p-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" title="Sửa dự án">
+                ${ICON.edit}
+              </button>
+              <button onclick="deleteProject('${p.id}')" class="p-2 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:opacity-80 cursor-pointer" style="color:#dc2626" title="Xóa dự án">
+                ${ICON.trash}
+              </button>
+            </div>
+          </div>
+
+          <!-- Project Header Card -->
+          <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+            <div class="flex items-start gap-2.5">
+              <span class="w-3.5 h-3.5 rounded-full mt-1 shrink-0" style="background:${p.color}"></span>
+              <div class="min-w-0 flex-1">
+                <h1 class="text-lg font-bold text-[var(--foreground)] leading-snug">${esc(p.name)}</h1>
+                ${p.description ? `<p class="text-xs text-[var(--muted-foreground)] mt-1">${esc(p.description)}</p>` : ''}
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-[var(--muted-foreground)]">${st.done}/${st.total} xong${p.dueDate ? ` · Hạn dự án ${formatVNDate(p.dueDate)}` : ''}</span>
+                <span class="font-bold tabular-nums text-[var(--foreground)]">${st.avgProgress}%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[var(--background)] overflow-hidden">
+                <div class="h-full rounded-full transition-all" style="width:${st.avgProgress}%; background:${p.color}"></div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                ${filters.map(f => {
+                  const act = ui.projectTaskFilter === f.id;
+                  return `<button onclick="setProjectFilter('${f.id}')" class="px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap cursor-pointer border ${act ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)]'}">${f.label}</button>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Add Task Row -->
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Danh sách công việc (${tasks.length})</span>
+            <button onclick="openTaskModal('${p.id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shadow-sm hover:opacity-90 cursor-pointer">
+              ${ICON.plus}<span>Công việc</span>
+            </button>
+          </div>
+
+          <!-- Tasks -->
+          <div class="space-y-2.5">
+            ${tasks.length === 0 ? `
+              <div class="p-6 text-center rounded-2xl bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+                Không có công việc nào trong bộ lọc này.
+              </div>
+            ` : tasks.map(t => renderTaskCard(p, t, false)).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTaskCard(p, t, showProjectTag) {
+      const overdue = isOverdue(t);
+      const due = dueLabel(t);
+      const latestLog = t.logs && t.logs.length > 0 ? t.logs[0] : null;
+      const photoCount = (t.photos?.length || 0) + (t.logs || []).reduce((s, l) => s + (l.photos?.length || 0), 0);
+      const thumb = (t.photos && t.photos[0]) || (latestLog?.photos && latestLog.photos[0]) || null;
+
+      return `
+        <div onclick="openTask('${p.id}','${t.id}')" class="p-3.5 rounded-2xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition-all cursor-pointer space-y-2.5">
+          <div class="flex items-start gap-3">
+            ${thumb ? `<img src="${esc(thumb)}" alt="ảnh công việc" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-[var(--border)]" />` : ''}
+            <div class="min-w-0 flex-1 space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-sm font-bold text-[var(--foreground)] leading-snug">${esc(t.title)}</h3>
+                ${statusBadge(t.status, overdue)}
+              </div>
+              <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
+                ${showProjectTag ? `<span class="inline-flex items-center gap-1 text-[var(--muted-foreground)]"><span class="w-2 h-2 rounded-full" style="background:${p.color}"></span>${esc(p.name)}</span>` : ''}
+                <span class="inline-flex items-center gap-1 font-medium" style="color:${due.overdue ? '#dc2626' : (due.urgent ? '#d97706' : 'var(--muted-foreground)')}">${ICON.clock}${due.text}</span>
+                ${photoCount > 0 ? `<span class="inline-flex items-center gap-1 text-[var(--muted-foreground)]">${ICON.image}${photoCount} ảnh</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          ${latestLog ? `
+            <div class="px-2.5 py-2 rounded-xl bg-[var(--background)] text-xs text-[var(--muted-foreground)] leading-relaxed">
+              <span class="font-semibold text-[var(--foreground)]">${formatVNShort(latestLog.date)}:</span> ${esc(latestLog.note)}
+            </div>
+          ` : ''}
+
+          <div class="flex items-center gap-3 pt-0.5">
+            <div class="flex-1 flex items-center gap-2">
+              <div class="flex-1 h-1.5 rounded-full bg-[var(--background)] overflow-hidden">
+                <div class="h-full rounded-full" style="width:${t.status === 'done' ? 100 : (t.progress || 0)}%; background:${t.status === 'done' ? '#16a34a' : (overdue ? '#dc2626' : p.color)}"></div>
+              </div>
+              <span class="text-xs font-semibold tabular-nums text-[var(--muted-foreground)] w-9 text-right">${t.status === 'done' ? 100 : (t.progress || 0)}%</span>
+            </div>
+            <button onclick="event.stopPropagation(); openDailyUpdateModal('${p.id}','${t.id}')" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border border-[var(--border)] bg-[var(--background)] text-[var(--primary)] hover:opacity-80">
+              Cập nhật
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TASK DETAIL
+    // =========================================================================
+    function renderTaskDetail() {
+      const p = getProject(ui.selectedProjectId);
+      const t = getTask(ui.selectedProjectId, ui.selectedTaskId);
+      if (!p || !t) { ui.selectedTaskId = null; return renderProjectDetail(); }
+      const overdue = isOverdue(t);
+      const due = dueLabel(t);
+      const pr = PRIORITY[t.priority] || PRIORITY.normal;
+
+      return `
+        <div class="px-4 pt-3 space-y-4">
+          <!-- Top Bar -->
+          <div class="flex items-center justify-between gap-2">
+            <button onclick="closeTask()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl hover:bg-[var(--card)] text-[var(--foreground)] text-sm font-medium cursor-pointer truncate max-w-[65%]">
+              ${ICON.back}<span class="truncate">${esc(p.name)}</span>
+            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="openTaskModal('${p.id}','${t.id}')" class="p-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:opacity-80 cursor-pointer" title="Sửa công việc">
+                ${ICON.edit}
+              </button>
+              <button onclick="deleteTask('${p.id}','${t.id}')" class="p-2 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:opacity-80 cursor-pointer" style="color:#dc2626" title="Xóa công việc">
+                ${ICON.trash}
+              </button>
+            </div>
+          </div>
+
+          <!-- Core Info -->
+          <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <h1 class="text-lg font-bold text-[var(--foreground)] leading-snug">${esc(t.title)}</h1>
+              ${statusBadge(t.status, overdue)}
+            </div>
+            ${t.description ? `<p class="text-sm text-[var(--muted-foreground)] leading-relaxed">${esc(t.description)}</p>` : ''}
+            <div class="flex flex-wrap items-center gap-2 text-xs pt-1">
+              <span class="px-2.5 py-1 rounded-lg bg-[var(--background)] font-medium" style="color:${due.overdue ? '#dc2626' : 'var(--foreground)'}">
+                Hạn: ${formatVNDate(t.deadline)} (${due.text})
+              </span>
+              <span class="px-2.5 py-1 rounded-lg font-medium" style="background:${pr.bg};color:${pr.fg}">
+                Ưu tiên: ${pr.label}
+              </span>
+            </div>
+
+            <!-- 1-tap Status Switch -->
+            <div class="pt-2 border-t border-[var(--border)] space-y-2">
+              <div class="text-xs font-medium text-[var(--muted-foreground)]">Chuyển nhanh tình trạng</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                ${Object.values(STATUS).map(s => {
+                  const act = t.status === s.key;
+                  return `<button onclick="quickStatus('${p.id}','${t.id}','${s.key}')" class="px-2 py-2 rounded-xl text-xs font-semibold cursor-pointer border transition-all" style="${act ? `background:${s.bg};color:${s.fg};border-color:${s.dot}` : 'background:var(--background);color:var(--muted-foreground);border-color:var(--border)'}">${s.short}</button>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Progress -->
+            <div class="pt-2 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-[var(--muted-foreground)] font-medium">Tiến độ hoàn thành</span>
+                <span id="detail-prog-label" class="font-bold tabular-nums text-[var(--foreground)]">${t.status === 'done' ? 100 : (t.progress || 0)}%</span>
+              </div>
+              <input type="range" min="0" max="100" step="5" value="${t.status === 'done' ? 100 : (t.progress || 0)}" oninput="document.getElementById('detail-prog-label').textContent=this.value+'%'" onchange="quickProgress('${p.id}','${t.id}', this.value)" class="w-full accent-[var(--primary)] cursor-pointer" />
+              <div class="flex gap-1.5">
+                ${[0, 25, 50, 75, 100].map(v => `<button type="button" onclick="quickProgress('${p.id}','${t.id}', ${v})" class="flex-1 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-medium tabular-nums text-[var(--foreground)] cursor-pointer hover:border-[var(--primary)]">${v}%</button>`).join('')}
+              </div>
+            </div>
+
+            <button onclick="openDailyUpdateModal('${p.id}','${t.id}')" class="w-full py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold shadow-sm hover:opacity-90 cursor-pointer flex items-center justify-center gap-2">
+              ${ICON.plus}<span>Ghi cập nhật hằng ngày</span>
+            </button>
+          </div>
+
+          <!-- Task Photos -->
+          <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3" ondragover="event.preventDefault()" ondrop="handleDropPhotos(event, 'task', '${p.id}', '${t.id}')">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-[var(--foreground)]">Hình ảnh công việc (${(t.photos || []).length})</h2>
+              <div class="flex items-center gap-1.5">
+                <div class="relative overflow-hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-semibold text-[var(--primary)] hover:opacity-80">
+                  ${ICON.camera}<span>Chọn ảnh</span>
+                  <input type="file" accept="image/*" multiple onchange="addPhotosToTask(event,'${p.id}','${t.id}')" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0;" />
+                </div>
+              </div>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">Chạm <strong>Chọn ảnh</strong>, kéo-thả ảnh vào khung, hoặc dán ảnh chụp (Ctrl+V).</p>
+            ${(t.photos || []).length === 0 ? `
+              <div class="p-4 rounded-xl border border-dashed border-[var(--border)] text-center text-xs text-[var(--muted-foreground)]">Chưa có hình ảnh đính kèm.</div>
+            ` : `
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                ${t.photos.map((src, idx) => `
+                  <div class="relative group rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--background)]">
+                    <img src="${esc(src)}" onclick="openTaskPhotoLightbox('${p.id}','${t.id}',${idx})" class="w-full h-28 object-cover cursor-zoom-in" alt="ảnh đính kèm" />
+                    <button type="button" onclick="removeTaskPhoto('${p.id}','${t.id}',${idx})" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[#0f172a]/70 text-white flex items-center justify-center cursor-pointer" title="Xóa ảnh">${ICON.x}</button>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <!-- Daily Tracking Timeline -->
+          <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+            <h2 class="text-sm font-bold text-[var(--foreground)]">Nhật ký cập nhật hằng ngày (${(t.logs || []).length})</h2>
+            ${(t.logs || []).length === 0 ? `
+              <p class="text-xs text-[var(--muted-foreground)]">Chưa có cập nhật nào. Dùng nút “Ghi cập nhật hằng ngày” để theo dõi tiến độ mỗi ngày.</p>
+            ` : `
+              <div class="space-y-3">
+                ${t.logs.map(l => `
+                  <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span class="font-bold text-[var(--foreground)]">${formatWeekdayVN(l.date)} · ${formatVNDate(l.date)}</span>
+                      <div class="flex items-center gap-1.5">
+                        ${statusBadge(l.statusAfter, false)}
+                        <span class="font-semibold tabular-nums text-[var(--muted-foreground)]">${l.progress}%</span>
+                        <button type="button" onclick="deleteLog('${p.id}','${t.id}','${l.id}')" class="p-1 cursor-pointer" style="color:#dc2626" title="Xóa bản ghi" aria-label="Xóa bản ghi">${ICON.trash}</button>
+                      </div>
+                    </div>
+                    <p class="text-sm text-[var(--foreground)] leading-relaxed">${esc(l.note)}</p>
+                    ${l.photos && l.photos.length > 0 ? `
+                      <div class="flex gap-2 overflow-x-auto no-scrollbar pt-1">
+                        ${l.photos.map((src, k) => `<img src="${esc(src)}" onclick="openLogPhoto('${p.id}','${t.id}','${l.id}',${k})" alt="ảnh nhật ký" class="w-24 h-16 rounded-lg object-cover border border-[var(--border)] cursor-zoom-in shrink-0" />`).join('')}
+                      </div>
+                    ` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 2: HÔM NAY (DAILY TRACKING)
+    // =========================================================================
+    function renderTodayTab() {
+      const targetDate = ui.todayDate;
+      const all = allTasksFlat();
+      const updatedIds = new Set(all.filter(x => x.task.logs.some(l => l.date === targetDate)).map(x => x.task.id));
+
+      let filtered = all.filter(({ task }) => {
+        if (ui.todayFilter === 'active') return task.status !== 'done';
+        if (ui.todayFilter === 'overdue') return isOverdue(task);
+        if (ui.todayFilter === 'updated') return updatedIds.has(task.id);
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (isOverdue(a.task) !== isOverdue(b.task)) return isOverdue(a.task) ? -1 : 1;
+        if ((a.task.status === 'done') !== (b.task.status === 'done')) return a.task.status === 'done' ? 1 : -1;
+        return (a.task.deadline || '9999-99-99').localeCompare(b.task.deadline || '9999-99-99');
+      });
+
+      const logsOnDate = [];
+      for (const { project, task } of all) {
+        for (const l of (task.logs || [])) {
+          if (l.date === targetDate) logsOnDate.push({ project, task, log: l });
+        }
+      }
+
+      const filters = [
+        { id: 'all', label: `Tất cả (${all.length})` },
+        { id: 'active', label: `Cần theo dõi (${all.filter(x => x.task.status !== 'done').length})` },
+        { id: 'overdue', label: `Quá hạn (${all.filter(x => isOverdue(x.task)).length})` },
+        { id: 'updated', label: `Đã ghi (${updatedIds.size})` },
+      ];
+
+      return `
+        <div class="px-4 pt-4 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h1 class="text-xl font-bold tracking-tight text-[var(--foreground)]">Theo dõi hằng ngày</h1>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Cập nhật nhanh tình trạng, tiến độ & hình ảnh</p>
+            </div>
+          </div>
+
+          <!-- Date Switcher -->
+          <div class="flex items-center justify-between p-2 rounded-2xl bg-[var(--card)] border border-[var(--border)]">
+            <button onclick="shiftToday(-1)" class="p-2 rounded-xl hover:bg-[var(--background)] cursor-pointer text-[var(--foreground)]">${ICON.chevLeft}</button>
+            <div class="text-center">
+              <div class="text-sm font-bold text-[var(--foreground)]">${formatWeekdayVN(targetDate)}, ${formatVNDate(targetDate)}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">${logsOnDate.length} cập nhật đã ghi trong ngày</div>
+            </div>
+            <button onclick="shiftToday(1)" class="p-2 rounded-xl hover:bg-[var(--background)] cursor-pointer text-[var(--foreground)]">${ICON.chevRight}</button>
+          </div>
+
+          <!-- Filter Chips -->
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            ${filters.map(f => {
+              const act = ui.todayFilter === f.id;
+              return `<button onclick="setTodayFilter('${f.id}')" class="px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap cursor-pointer border ${act ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)]'}">${f.label}</button>`;
+            }).join('')}
+          </div>
+
+          <!-- Task List -->
+          <div class="space-y-2.5">
+            ${filtered.length === 0 ? `
+              <div class="p-6 text-center rounded-2xl bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">Không có công việc nào khớp bộ lọc.</div>
+            ` : filtered.map(({ project, task }) => renderTaskCard(project, task, true)).join('')}
+          </div>
+
+          <!-- Logs on date -->
+          <div class="pt-2 space-y-2.5">
+            <h2 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Nhật ký ngày ${formatVNShort(targetDate)} (${logsOnDate.length})</h2>
+            ${logsOnDate.length === 0 ? `
+              <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">Chưa có bản ghi cập nhật nào trong ngày này.</div>
+            ` : logsOnDate.map(({ project, task, log }) => `
+              <div class="p-3.5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-bold text-[var(--foreground)] truncate">${esc(task.title)}</span>
+                  ${statusBadge(log.statusAfter, false)}
+                </div>
+                <div class="text-xs text-[var(--muted-foreground)]">${esc(project.name)} · Tiến độ ${log.progress}%</div>
+                <p class="text-sm text-[var(--foreground)] leading-relaxed">${esc(log.note)}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 3: BÁO CÁO (PDF A4 & PNG EXPORT)
+    // =========================================================================
+    function taskImages(task) {
+      return [...(task.photos || []), ...(task.logs || []).flatMap(l => l.photos || [])];
+    }
+
+    function getReportData() {
+      const selectedProjects = ui.reportProjectId === 'all'
+        ? data.projects
+        : data.projects.filter(p => p.id === ui.reportProjectId);
+
+      const projectsFiltered = selectedProjects.map(p => ({
+        ...p,
+        tasks: ui.reportOnlyUnfinished ? p.tasks.filter(t => t.status !== 'done') : p.tasks
+      }));
+
+      const flatTasks = [];
+      for (const p of projectsFiltered) {
+        for (const t of p.tasks) flatTasks.push({ project: p, task: t });
+      }
+      const total = flatTasks.length;
+      const done = flatTasks.filter(x => x.task.status === 'done').length;
+      const inProgress = flatTasks.filter(x => x.task.status === 'inProgress').length;
+      const blocked = flatTasks.filter(x => x.task.status === 'blocked').length;
+      const overdue = flatTasks.filter(x => isOverdue(x.task)).length;
+      const avgProgress = total === 0 ? 0 : Math.round(flatTasks.reduce((s, x) => s + (x.task.status === 'done' ? 100 : (x.task.progress || 0)), 0) / total);
+      const title = ui.reportProjectId === 'all'
+        ? 'BÁO CÁO TỔNG HỢP TẤT CẢ DỰ ÁN'
+        : `BÁO CÁO DỰ ÁN: ${(projectsFiltered[0]?.name || '').toUpperCase()}`;
+
+      return { projects: projectsFiltered, flatTasks, total, done, inProgress, blocked, overdue, avgProgress, title };
+    }
+
+    function renderReportsTab() {
+      const rpt = getReportData();
+
+      return `
+        <div class="px-4 pt-4 space-y-4">
+          <div class="no-print space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h1 class="text-xl font-bold tracking-tight text-[var(--foreground)]">Xuất báo cáo</h1>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Xem trước định dạng A4 — xuất file ảnh PNG hoặc PDF</p>
+              </div>
+              <div class="inline-flex rounded-xl p-1 bg-[var(--card)] border border-[var(--border)]">
+                <button onclick="setReportMode('pdf')" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${ui.reportMode === 'pdf' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}">PDF A4</button>
+                <button onclick="setReportMode('png')" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${ui.reportMode === 'png' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}">Ảnh PNG</button>
+              </div>
+            </div>
+
+            <!-- Options Card -->
+            <div class="p-3.5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
+                <label class="text-xs font-semibold text-[var(--muted-foreground)]">Phạm vi dự án</label>
+                <select onchange="setReportProject(this.value)" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-medium text-[var(--foreground)] sm:min-w-[240px]">
+                  <option value="all" ${ui.reportProjectId === 'all' ? 'selected' : ''}>Tất cả dự án (${data.projects.length})</option>
+                  ${data.projects.map(p => `<option value="${p.id}" ${ui.reportProjectId === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
+                  <input type="checkbox" ${ui.reportIncludePhotos ? 'checked' : ''} onchange="toggleReportOpt('reportIncludePhotos')" class="accent-[var(--primary)]" />
+                  Kèm hình ảnh
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
+                  <input type="checkbox" ${ui.reportIncludeLogs ? 'checked' : ''} onchange="toggleReportOpt('reportIncludeLogs')" class="accent-[var(--primary)]" />
+                  Kèm nhật ký hằng ngày
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
+                  <input type="checkbox" ${ui.reportOnlyUnfinished ? 'checked' : ''} onchange="toggleReportOpt('reportOnlyUnfinished')" class="accent-[var(--primary)]" />
+                  Chỉ việc chưa hoàn thành
+                </label>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button onclick="downloadReportPNG()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer ${ui.reportMode === 'png' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]'}">
+                  ${ICON.download}<span>Tải ảnh PNG</span>
+                </button>
+                <button onclick="printReportPDF()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer ${ui.reportMode === 'pdf' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]'}">
+                  ${ICON.printer}<span>In / Lưu PDF A4</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live A4 Preview Sheet -->
+          <div class="a4-paper p-5 sm:p-7 space-y-5">
+            <!-- Header -->
+            <div class="flex items-start justify-between gap-3 border-b-2 border-[#0f172a] pb-3">
+              <div>
+                <div class="text-xs font-bold tracking-wider text-[#0d9488] uppercase">Theo Dõi Việc · Báo cáo tiến độ</div>
+                <h2 class="text-base sm:text-lg font-bold text-[#0f172a] mt-0.5 leading-snug">${esc(rpt.title)}</h2>
+                <div class="text-xs text-[#475569] mt-0.5">Ngày xuất: ${formatVNDate(todayISO())} · Khổ giấy: A4 (${ui.reportMode === 'pdf' ? 'PDF' : 'PNG'})</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-2xl font-bold tabular-nums text-[#0d9488]">${rpt.avgProgress}%</div>
+                <div class="text-xs text-[#475569]">Tiến độ TB</div>
+              </div>
+            </div>
+
+            <!-- KPI boxes -->
+            <div class="grid grid-cols-4 gap-2 text-center">
+              <div class="p-2 rounded bg-[#f8fafc] border border-[#e2e8f0]">
+                <div class="text-base font-bold tabular-nums text-[#0f172a]">${rpt.total}</div>
+                <div class="text-xs text-[#475569]">Tổng việc</div>
+              </div>
+              <div class="p-2 rounded bg-[#dcfce7] border border-[#bbf7d0]">
+                <div class="text-base font-bold tabular-nums text-[#15803d]">${rpt.done}</div>
+                <div class="text-xs text-[#166534]">Hoàn thành</div>
+              </div>
+              <div class="p-2 rounded bg-[#dbeafe] border border-[#bfdbfe]">
+                <div class="text-base font-bold tabular-nums text-[#1d4ed8]">${rpt.inProgress}</div>
+                <div class="text-xs text-[#1e40af]">Đang làm</div>
+              </div>
+              <div class="p-2 rounded bg-[#fee2e2] border border-[#fecaca]">
+                <div class="text-base font-bold tabular-nums text-[#b91c1c]">${rpt.overdue}</div>
+                <div class="text-xs text-[#991b1b]">Quá hạn</div>
+              </div>
+            </div>
+
+            <!-- Summary Table -->
+            <div class="overflow-x-auto">
+              <table class="text-xs">
+                <thead>
+                  <tr>
+                    <th class="col-fit" style="text-align:center">#</th>
+                    <th class="col-wide">Công việc / Dự án</th>
+                    <th class="col-fit" style="text-align:center">Hạn</th>
+                    <th class="col-fit" style="text-align:center">Tình trạng</th>
+                    <th class="col-fit" style="text-align:right">%</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rpt.flatTasks.length === 0 ? `
+                    <tr><td colspan="5" style="text-align:center;color:#64748b;padding:12px">Không có công việc nào trong phạm vi báo cáo.</td></tr>
+                  ` : rpt.flatTasks.map(({ project, task }, i) => {
+                    const ov = isOverdue(task);
+                    const sLabel = ov ? 'Quá hạn' : (task.status === 'done' ? 'Xong' : (STATUS[task.status]?.short || ''));
+                    const sColor = ov ? '#b91c1c' : (STATUS[task.status]?.fg || '#334155');
+                    const sBg = ov ? '#fee2e2' : (STATUS[task.status]?.bg || '#f1f5f9');
+                    return `
+                      <tr>
+                        <td class="col-fit" style="text-align:center;color:#475569;padding:4px">${i + 1}</td>
+                        <td class="col-wide">
+                          <div style="font-weight:700;color:#0f172a;line-height:1.35">${esc(task.title)}</div>
+                          <div style="color:#64748b;margin-top:2px;line-height:1.25">${esc(project.name)}</div>
+                        </td>
+                        <td class="col-fit" style="text-align:center;color:#334155;font-variant-numeric:tabular-nums;padding:4px 5px">${formatVNShort(task.deadline)}</td>
+                        <td class="col-fit" style="text-align:center;padding:4px 5px"><span style="display:inline-block;padding:1px 5px;border-radius:999px;font-weight:700;background:${sBg};color:${sColor};line-height:1.25">${sLabel}</span></td>
+                        <td class="col-fit" style="text-align:right;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums;padding:4px 5px">${task.status === 'done' ? 100 : (task.progress || 0)}%</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Detailed cards with logs & photos -->
+            ${(ui.reportIncludeLogs || ui.reportIncludePhotos) && rpt.flatTasks.length > 0 ? `
+              <div class="space-y-3 pt-1">
+                <div class="text-xs font-bold uppercase tracking-wider text-[#334155] border-b border-[#cbd5e1] pb-1">Chi tiết cập nhật & hình ảnh đính kèm</div>
+                ${rpt.flatTasks.map(({ project, task }, i) => {
+                  const showPhotos = ui.reportIncludePhotos && (task.photos?.length > 0 || task.logs?.some(l => l.photos?.length > 0));
+                  const showLogs = ui.reportIncludeLogs && task.logs?.length > 0;
+                  if (!showPhotos && !showLogs) return '';
+                  const allImgs = taskImages(task);
+                  const imgs = allImgs.slice(0, 4);
+                  return `
+                    <div class="p-3 rounded border border-[#e2e8f0] bg-[#f8fafc] space-y-2" style="break-inside:avoid">
+                      <div class="flex items-center justify-between gap-2 text-xs">
+                        <span style="font-weight:700;color:#0f172a">${i + 1}. ${esc(task.title)}</span>
+                        <span style="color:#475569">Hạn ${formatVNDate(task.deadline)} · ${task.status === 'done' ? 100 : (task.progress || 0)}%</span>
+                      </div>
+                      ${showLogs ? `
+                        <ul class="text-xs space-y-1 text-[#334155] pl-4 list-disc">
+                          ${task.logs.slice(0, 3).map(l => `<li><strong>${formatVNShort(l.date)} (${l.progress}%):</strong> ${esc(l.note)}</li>`).join('')}
+                          ${task.logs.length > 3 ? `<li style="list-style:none;color:#64748b">… còn ${task.logs.length - 3} bản ghi cũ hơn</li>` : ''}
+                        </ul>
+                      ` : ''}
+                      ${showPhotos && imgs.length > 0 ? `
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                          ${imgs.map(src => `<img src="${esc(src)}" class="w-full h-20 object-cover rounded border border-[#cbd5e1]" />`).join('')}
+                        </div>
+                        ${allImgs.length > 4 ? `<div class="text-xs text-[#64748b]">… còn ${allImgs.length - 4} ảnh trong ứng dụng</div>` : ''}
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+
+            <!-- Footer -->
+            <div class="flex items-center justify-between text-xs text-[#64748b] pt-3 border-t border-[#e2e8f0]">
+              <span>Xuất tự động bởi ứng dụng Theo Dõi Việc</span>
+              <span>Ngày ${formatVNDate(todayISO())}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MODALS (CREATE/EDIT PROJECT, TASK, DAILY UPDATE, LIGHTBOX)
+    // =========================================================================
+    function closeModal() {
+      document.getElementById('modal-root').innerHTML = '';
+    }
+
+    function openLightbox(src) {
+      document.getElementById('modal-root').innerHTML = `
+        <div onclick="closeModal()" class="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 cursor-zoom-out">
+          <img src="${esc(src)}" class="max-w-full max-h-full rounded-xl shadow-2xl" />
+        </div>
+      `;
+    }
+
+    let pendingModalPhotos = [];
+
+    function openLogPhoto(projId, taskId, logId, idx) {
+      const log = getTask(projId, taskId)?.logs.find(l => l.id === logId);
+      if (log?.photos[idx]) openLightbox(log.photos[idx]);
+    }
+
+    function closeEditor() {
+      ui.editor = null;
+      editorDraft = null;
+      editorError = '';
+      pendingModalPhotos = [];
+      render();
+      window.scrollTo(0, 0);
+    }
+
+    function openProjectModal(editId = null) {
+      const existing = editId ? getProject(editId) : null;
+      editorError = '';
+      editorDraft = {
+        name: existing ? existing.name : '',
+        description: existing ? (existing.description || '') : '',
+        dueDate: existing ? (existing.dueDate || '') : addDaysISO(todayISO(), 7),
+        color: existing ? existing.color : PROJECT_COLORS[0],
+      };
+      ui.editor = { type: 'projectForm', editId: editId || null };
+      render();
+      window.scrollTo(0, 0);
+    }
+
+    function openTaskModal(projId, editTaskId = null) {
+      const existing = editTaskId ? getTask(projId, editTaskId) : null;
+      editorError = '';
+      pendingModalPhotos = [];
+      editorDraft = {
+        title: existing ? existing.title : '',
+        description: existing ? (existing.description || '') : '',
+        deadline: existing ? (existing.deadline || addDaysISO(todayISO(), 2)) : addDaysISO(todayISO(), 2),
+        priority: existing ? (existing.priority || 'normal') : 'normal',
+        status: existing ? (existing.status || 'todo') : 'todo',
+      };
+      ui.editor = { type: 'taskForm', projId, editTaskId: editTaskId || null };
+      render();
+      window.scrollTo(0, 0);
+    }
+
+    function openDailyUpdateModal(projId, taskId) {
+      const t = getTask(projId, taskId);
+      if (!t) return;
+      editorError = '';
+      pendingModalPhotos = [];
+      const defaultDate = ui.tab === 'today' ? ui.todayDate : todayISO();
+      const curProg = t.status === 'done' ? 100 : (t.progress || 0);
+      editorDraft = {
+        date: defaultDate,
+        status: t.status,
+        progress: curProg,
+        note: '',
+      };
+      ui.editor = { type: 'dailyUpdate', projId, taskId };
+      render();
+      window.scrollTo(0, 0);
+    }
+
+    // Giữ tình trạng và % luôn khớp nhau (dùng cho cả công việc và bản nháp cập nhật)
+    function applyStatus(o, status) {
+      if (status === 'done') {
+        if (o.progress < 100) o.prevProgress = o.progress;
+        o.progress = 100;
+      } else if (status === 'todo') {
+        o.progress = 0;
+      } else if (o.progress >= 100) {
+        o.progress = o.prevProgress ?? 90;
+      }
+      o.status = status;
+    }
+
+    function applyProgress(o, value) {
+      const n = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+      o.progress = n;
+      if (n === 100) o.status = 'done';
+      else if (o.status === 'done' || (n > 0 && o.status === 'todo')) o.status = 'inProgress';
+    }
+
+    function setDraftStatus(statusKey) {
+      if (!editorDraft) return;
+      applyStatus(editorDraft, statusKey);
+      render();
+    }
+
+    function setDraftProgress(val, rerender = false) {
+      if (!editorDraft) return;
+      applyProgress(editorDraft, val);
+      if (rerender) { render(); return; }
+      // Không render lại khi đang kéo/gõ, chỉ cập nhật tại chỗ
+      const n = editorDraft.progress;
+      const lbl = document.getElementById('upd-prog-val');
+      const rng = document.getElementById('upd-prog-range');
+      const num = document.getElementById('upd-prog-num');
+      if (lbl) lbl.textContent = n + '%';
+      if (rng && rng !== document.activeElement) rng.value = n;
+      if (num && num !== document.activeElement) num.value = n;
+    }
+
+    function setDraftDate(iso) {
+      if (!editorDraft) return;
+      editorDraft.date = iso;
+      render();
+    }
+
+    function setDraftColor(c) {
+      if (!editorDraft) return;
+      editorDraft.color = c;
+      render();
+    }
+
+    function removeDraftPhoto(idx) {
+      pendingModalPhotos.splice(idx, 1);
+      render();
+    }
+
+    function readAndCompressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Không đọc được file ảnh'));
+        reader.onload = ev => {
+          const rawUrl = ev.target.result;
+          const img = new Image();
+          img.onerror = () => reject(new Error('Định dạng ảnh không hỗ trợ'));
+          img.onload = () => {
+            try {
+              const MAX_W = 960;
+              let w = img.width || 960;
+              let h = img.height || 640;
+              if (w > MAX_W) { h = Math.round(h * MAX_W / w); w = MAX_W; }
+              const c = document.createElement('canvas');
+              c.width = w; c.height = h;
+              const ctx = c.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(c.toDataURL('image/jpeg', 0.78));
+            } catch (err) {
+              reject(err);
+            }
+          };
+          img.src = rawUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderDraftPhotoPreview() {
+      const preview = document.getElementById('modal-photo-preview');
+      if (!preview) return;
+      preview.innerHTML = pendingModalPhotos.map((src, i) => `
+        <div class="relative rounded-lg overflow-hidden border border-[var(--border)]">
+          <img src="${esc(src)}" class="w-20 h-14 object-cover block" />
+          <button type="button" onclick="removeDraftPhoto(${i})" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-[#0f172a]/80 text-white flex items-center justify-center cursor-pointer text-xs leading-none">×</button>
+        </div>
+      `).join('');
+    }
+
+    async function processFilesForDraft(fileList) {
+      const files = Array.from(fileList || []).filter(f => !f.type || f.type.startsWith('image/'));
+      if (files.length === 0) {
+        showToast('Vui lòng chọn file hình ảnh (JPG, PNG, WEBP...)');
+        return;
+      }
+      showToast('Đang xử lý ảnh...');
+      let added = 0;
+      for (const file of files) {
+        try {
+          const url = await readAndCompressImage(file);
+          pendingModalPhotos.push(url);
+          added++;
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      renderDraftPhotoPreview();
+      showToast(added > 0 ? `Đã thêm ${added} ảnh minh họa` : 'Không thể đọc ảnh đã chọn');
+    }
+
+    async function handleModalPhotos(event) {
+      const input = event.target;
+      const files = input?.files;
+      await processFilesForDraft(files);
+      if (input) input.value = '';
+    }
+
+    function openTaskPhotoLightbox(projId, taskId, idx) {
+      const t = getTask(projId, taskId);
+      if (!t || !t.photos || !t.photos[idx]) return;
+      openLightbox(t.photos[idx]);
+    }
+
+    async function handleDropPhotos(event, target, projId, taskId) {
+      event.preventDefault();
+      const files = event.dataTransfer?.files;
+      if (!files || !files.length) return;
+      if (target === 'draft') {
+        await processFilesForDraft(files);
+      } else if (target === 'task') {
+        await processFilesForTask(files, projId, taskId);
+      }
+    }
+
+    window.addEventListener('paste', async (e) => {
+      const items = Array.from(e.clipboardData?.items || []);
+      const imgFiles = items.filter(it => it.kind === 'file' && it.type.startsWith('image/')).map(it => it.getAsFile()).filter(Boolean);
+      if (imgFiles.length === 0) return;
+      if (ui.editor && (ui.editor.type === 'dailyUpdate' || ui.editor.type === 'taskForm')) {
+        await processFilesForDraft(imgFiles);
+      } else if (ui.selectedProjectId && ui.selectedTaskId) {
+        await processFilesForTask(imgFiles, ui.selectedProjectId, ui.selectedTaskId);
+      }
+    });
+
+    function renderProjectFormView() {
+      const isEdit = Boolean(ui.editor?.editId);
+      const d = editorDraft || { name: '', description: '', dueDate: addDaysISO(todayISO(), 7), color: PROJECT_COLORS[0] };
+      return `
+        <div class="px-4 pt-3 space-y-4 animate-sheet">
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" onclick="closeEditor()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl hover:bg-[var(--card)] text-[var(--foreground)] text-sm font-medium cursor-pointer">
+              ${ICON.back}<span>Quay lại</span>
+            </button>
+            <h1 class="text-base font-bold text-[var(--foreground)]">${isEdit ? 'Chỉnh sửa dự án' : 'Tạo dự án mới'}</h1>
+            <span class="w-16"></span>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-4">
+            ${editorError ? `<div class="px-3 py-2 rounded-xl text-xs font-medium" style="background:#fee2e2;color:#b91c1c">${esc(editorError)}</div>` : ''}
+            <div>
+              <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">Tên dự án *</label>
+              <input type="text" value="${esc(d.name)}" oninput="editorDraft.name=this.value" placeholder="VD: Cải tạo văn phòng tầng 3" class="w-full px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm text-[var(--foreground)]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">Mô tả ngắn</label>
+              <textarea rows="3" oninput="editorDraft.description=this.value" placeholder="Mục tiêu hoặc ghi chú chung..." class="w-full px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm text-[var(--foreground)]">${esc(d.description)}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">Hạn dự kiến hoàn thành</label>
+              <input type="date" value="${esc(d.dueDate)}" oninput="editorDraft.dueDate=this.value" onchange="editorDraft.dueDate=this.value" class="w-full px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm text-[var(--foreground)]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-2">Màu nhận diện</label>
+              <div class="flex flex-wrap gap-2.5">
+                ${PROJECT_COLORS.map(c => `
+                  <button type="button" onclick="setDraftColor('${c}')" class="w-9 h-9 rounded-full cursor-pointer transition-transform ${d.color === c ? 'scale-110 ring-2 ring-offset-2 ring-[var(--foreground)]' : 'opacity-80'}" style="background:${c}" aria-label="Chọn màu"></button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+              <button type="button" onclick="closeEditor()" class="flex-1 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm font-medium text-[var(--foreground)] cursor-pointer">Hủy</button>
+              <button type="button" onclick="saveProjectForm()" class="flex-1 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold cursor-pointer">${isEdit ? 'Lưu thay đổi' : 'Tạo dự án'}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTaskFormView() {
+      const isEdit = Boolean(ui.editor?.editTaskId);
+      const p = getProject(ui.editor?.projId);
+      const d = editorDraft || { title: '', description: '', deadline: addDaysISO(todayISO(), 2), priority: 'normal', status: 'todo' };
+      return `
+        <div class="px-4 pt-3 space-y-4 animate-sheet">
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" onclick="closeEditor()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl hover:bg-[var(--card)] text-[var(--foreground)] text-sm font-medium cursor-pointer">
+              ${ICON.back}<span>Quay lại</span>
+            </button>
+            <h1 class="text-base font-bold text-[var(--foreground)]">${isEdit ? 'Sửa công việc' : 'Thêm công việc mới'}</h1>
+            <span class="w-16"></span>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-4">
+            ${p ? `<div class="text-xs font-medium text-[var(--muted-foreground)] flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:${p.color}"></span>Dự án: ${esc(p.name)}</div>` : ''}
+            ${editorError ? `<div class="px-3 py-2 rounded-xl text-xs font-medium" style="background:#fee2e2;color:#b91c1c">${esc(editorError)}</div>` : ''}
+            <div>
+              <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">Tên công việc *</label>
+              <input type="text" value="${esc(d.title)}" oninput="editorDraft.title=this.value" placeholder="VD: Lắp đặt điều hòa phòng họp" class="w-full px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm text-[var(--foreground)]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">Mô tả / yêu cầu</label>
+              <textarea rows="3" oninput="editorDraft.description=this.value" placeholder="Chi tiết cần hoàn thành..." class="w-full px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm text-[var(--foreground)]">${esc(d.description)}</textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">Hạn hoàn thành *</label>
+                <input type="date" value="${esc(d.deadline)}" oninput="editorDraft.deadline=this.value" onchange="editorDraft.deadline=this.value" class="w-full px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm text-[var(--foreground)]" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">Mức ưu tiên</label>
+                <select onchange="editorDraft.priority=this.value" class="w-full px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm text-[var(--foreground)]">
+                  <option value="high" ${d.priority === 'high' ? 'selected' : ''}>Cao</option>
+                  <option value="normal" ${d.priority === 'normal' ? 'selected' : ''}>Trung bình</option>
+                  <option value="low" ${d.priority === 'low' ? 'selected' : ''}>Thấp</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1.5">Tình trạng ban đầu</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                ${Object.values(STATUS).map(s => {
+                  const act = d.status === s.key;
+                  return `<button type="button" onclick="editorDraft.status='${s.key}'; render()" class="py-2 px-2 rounded-xl text-xs font-semibold border cursor-pointer" style="${act ? `background:${s.bg};color:${s.fg};border-color:${s.dot}` : 'background:var(--background);color:var(--muted-foreground);border-color:var(--border)'}">${s.short}</button>`;
+                }).join('')}
+              </div>
+            </div>
+            ${!isEdit ? `
+              <div class="p-3 rounded-xl border border-dashed border-[var(--border)] bg-[var(--background)] space-y-2" ondragover="event.preventDefault()" ondrop="handleDropPhotos(event, 'draft')">
+                <label class="block text-xs font-semibold text-[var(--muted-foreground)]">Đính kèm ảnh (tùy chọn)</label>
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="relative overflow-hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-semibold text-[var(--primary)]">
+                    ${ICON.camera}<span>Chọn ảnh từ máy</span>
+                    <input type="file" accept="image/*" multiple onchange="handleModalPhotos(event)" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0;" />
+                  </div>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)]">Hỗ trợ chọn file, kéo-thả hoặc dán ảnh (Ctrl+V).</p>
+                <div id="modal-photo-preview" class="flex gap-2 pt-1 flex-wrap">
+                  ${pendingModalPhotos.map((src, i) => `
+                    <div class="relative rounded-lg overflow-hidden border border-[var(--border)]">
+                      <img src="${esc(src)}" class="w-20 h-14 object-cover block" />
+                      <button type="button" onclick="removeDraftPhoto(${i})" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-[#0f172a]/80 text-white flex items-center justify-center cursor-pointer text-xs leading-none">×</button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+            <div class="flex gap-2 pt-2">
+              <button type="button" onclick="closeEditor()" class="flex-1 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm font-medium text-[var(--foreground)] cursor-pointer">Hủy</button>
+              <button type="button" onclick="saveTaskForm()" class="flex-1 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold cursor-pointer">${isEdit ? 'Lưu thay đổi' : 'Thêm công việc'}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDailyUpdateView() {
+      const p = getProject(ui.editor?.projId);
+      const t = getTask(ui.editor?.projId, ui.editor?.taskId);
+      if (!t || !p) { ui.editor = null; return renderProjectsTab(); }
+      const d = editorDraft || { date: todayISO(), status: t.status, progress: t.progress || 0, note: '' };
+
+      return `
+        <div class="px-4 pt-3 space-y-4 animate-sheet">
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" onclick="closeEditor()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl hover:bg-[var(--card)] text-[var(--foreground)] text-sm font-medium cursor-pointer">
+              ${ICON.back}<span>Quay lại</span>
+            </button>
+            <h1 class="text-base font-bold text-[var(--foreground)]">Cập nhật hằng ngày</h1>
+            <span class="w-16"></span>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-4">
+            <div class="pb-3 border-b border-[var(--border)]">
+              <div class="text-xs text-[var(--muted-foreground)] flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${p.color}"></span>
+                <span class="truncate">${esc(p.name)}</span>
+              </div>
+              <h2 class="text-base font-bold text-[var(--foreground)] mt-1 leading-snug">${esc(t.title)}</h2>
+            </div>
+
+            ${editorError ? `<div class="px-3 py-2 rounded-xl text-xs font-medium" style="background:#fee2e2;color:#b91c1c">${esc(editorError)}</div>` : ''}
+
+            <!-- Note right at top for super fast entry -->
+            <div>
+              <label for="upd-note" class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1.5">Ghi chú cập nhật hôm nay *</label>
+              <textarea id="upd-note" rows="4" oninput="editorDraft.note=this.value" placeholder="Nhập việc đã làm hôm nay, tiến độ hoặc vướng mắc..." class="w-full px-3.5 py-3 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm text-[var(--foreground)] leading-relaxed">${esc(d.note)}</textarea>
+            </div>
+
+            <!-- Status Buttons -->
+            <div>
+              <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1.5">Tình trạng sau cập nhật</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                ${Object.values(STATUS).map(s => {
+                  const act = d.status === s.key;
+                  return `<button type="button" onclick="setDraftStatus('${s.key}')" class="py-2.5 px-2 rounded-xl text-xs font-semibold border cursor-pointer transition-all" style="${act ? `background:${s.bg};color:${s.fg};border-color:${s.dot}` : 'background:var(--background);color:var(--muted-foreground);border-color:var(--border)'}">${s.label}</button>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Progress: slider + direct number input + quick chips -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="upd-prog-num" class="text-xs font-semibold text-[var(--muted-foreground)]">Tiến độ hoàn thành</label>
+                <div class="flex items-center gap-1.5">
+                  <input id="upd-prog-num" type="number" min="0" max="100" step="5" value="${d.progress}" oninput="setDraftProgress(this.value, false)" onchange="setDraftProgress(this.value, true)" class="w-16 px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm font-bold text-right tabular-nums text-[var(--foreground)]" />
+                  <span id="upd-prog-val" class="text-xs font-bold tabular-nums text-[var(--foreground)] w-10">${d.progress}%</span>
+                </div>
+              </div>
+              <input id="upd-prog-range" type="range" min="0" max="100" step="5" value="${d.progress}" oninput="setDraftProgress(this.value, false)" onchange="setDraftProgress(this.value, true)" class="w-full accent-[var(--primary)] cursor-pointer" />
+              <div class="flex gap-1.5">
+                ${[0, 25, 50, 75, 100].map(v => `<button type="button" onclick="setDraftProgress(${v}, true)" class="flex-1 py-1.5 rounded-lg border text-xs font-semibold tabular-nums cursor-pointer ${Number(d.progress) === v ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)]'}">${v}%</button>`).join('')}
+              </div>
+            </div>
+
+            <!-- Date with quick buttons -->
+            <div class="space-y-2">
+              <label for="upd-date" class="block text-xs font-semibold text-[var(--muted-foreground)]">Ngày cập nhật</label>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="upd-date" type="date" value="${esc(d.date)}" oninput="editorDraft.date=this.value" onchange="editorDraft.date=this.value" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm text-[var(--foreground)]" />
+                <div class="flex gap-1.5">
+                  <button type="button" onclick="setDraftDate('${addDaysISO(todayISO(), -1)}')" class="px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-medium text-[var(--foreground)] cursor-pointer">Hôm qua</button>
+                  <button type="button" onclick="setDraftDate('${todayISO()}')" class="px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-medium text-[var(--primary)] cursor-pointer">Hôm nay</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Photos -->
+            <div class="p-3 rounded-xl border border-dashed border-[var(--border)] bg-[var(--background)] space-y-2" ondragover="event.preventDefault()" ondrop="handleDropPhotos(event, 'draft')">
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="relative overflow-hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-semibold text-[var(--primary)]">
+                  ${ICON.camera}<span>Chọn ảnh minh họa</span>
+                  <input type="file" accept="image/*" multiple onchange="handleModalPhotos(event)" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0;" />
+                </div>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)]">Chạm để chọn ảnh từ máy, kéo-thả vào khung, hoặc dán ảnh chụp (Ctrl+V).</p>
+              <div id="modal-photo-preview" class="flex gap-2 pt-1 flex-wrap">
+                ${pendingModalPhotos.map((src, i) => `
+                  <div class="relative rounded-lg overflow-hidden border border-[var(--border)]">
+                    <img src="${esc(src)}" class="w-20 h-14 object-cover block" />
+                    <button type="button" onclick="removeDraftPhoto(${i})" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-[#0f172a]/80 text-white flex items-center justify-center cursor-pointer text-xs leading-none">×</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+              <button type="button" onclick="closeEditor()" class="flex-1 py-3 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm font-medium text-[var(--foreground)] cursor-pointer">Hủy</button>
+              <button type="button" onclick="saveDailyUpdate()" class="flex-1 py-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold cursor-pointer shadow-sm">Lưu cập nhật</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ACTIONS
+    // =========================================================================
+    function switchTab(tab) {
+      ui.tab = tab;
+      ui.selectedProjectId = null;
+      ui.selectedTaskId = null;
+      ui.editor = null;
+      editorDraft = null;
+      editorError = '';
+      render();
+      window.scrollTo(0, 0);
+    }
+    function openProject(id) { ui.selectedProjectId = id; ui.selectedTaskId = null; ui.editor = null; ui.projectTaskFilter = 'all'; render(); window.scrollTo(0, 0); }
+    function closeProject() { ui.selectedProjectId = null; ui.selectedTaskId = null; ui.editor = null; render(); }
+    function openTask(projId, taskId) { ui.selectedProjectId = projId; ui.selectedTaskId = taskId; ui.editor = null; render(); window.scrollTo(0, 0); }
+    function closeTask() { ui.selectedTaskId = null; ui.editor = null; render(); }
+    function setProjectFilter(f) { ui.projectTaskFilter = f; render(); }
+    function setTodayFilter(f) { ui.todayFilter = f; render(); }
+    function shiftToday(delta) { ui.todayDate = addDaysISO(ui.todayDate, delta); render(); }
+    function setReportMode(m) { ui.reportMode = m; render(); }
+    function setReportProject(id) { ui.reportProjectId = id; render(); }
+    function toggleReportOpt(k) { ui[k] = !ui[k]; render(); }
+    function jumpToReport(projId) { ui.tab = 'reports'; ui.reportProjectId = projId; ui.selectedProjectId = null; ui.selectedTaskId = null; ui.editor = null; render(); window.scrollTo(0, 0); }
+    
+    function saveProjectForm() {
+      if (!editorDraft) return;
+      const name = (editorDraft.name || '').trim();
+      const description = (editorDraft.description || '').trim();
+      const dueDate = editorDraft.dueDate || '';
+      const color = editorDraft.color || PROJECT_COLORS[0];
+      if (!name) {
+        editorError = 'Vui lòng nhập tên dự án.';
+        render();
+        return;
+      }
+      const editId = ui.editor?.editId;
+      if (editId) {
+        const p = getProject(editId);
+        if (p) { p.name = name; p.description = description; p.dueDate = dueDate; p.color = color; }
+        showToast('Đã cập nhật dự án');
+      } else {
+        data.projects.unshift({ id: uid('proj'), name, description, color, dueDate, tasks: [] });
+        showToast('Đã tạo dự án mới');
+      }
+      saveState();
+      closeEditor();
+    }
+
+    function deleteLog(projId, taskId, logId) {
+      const t = getTask(projId, taskId);
+      if (!t || !confirm('Xóa bản ghi nhật ký này? Tình trạng công việc không đổi.')) return;
+      t.logs = t.logs.filter(l => l.id !== logId);
+      saveState();
+      render();
+    }
+
+    function deleteProject(id) {
+      const p = getProject(id);
+      if (!p || !confirm(`Xóa dự án “${p.name}” cùng ${p.tasks.length} công việc, nhật ký và ảnh?`)) return;
+      if (ui.reportProjectId === id) ui.reportProjectId = 'all';
+      data.projects = data.projects.filter(p => p.id !== id);
+      saveState();
+      ui.selectedProjectId = null;
+      ui.selectedTaskId = null;
+      ui.editor = null;
+      render();
+      showToast('Đã xóa dự án');
+    }
+
+    function saveTaskForm() {
+      if (!editorDraft || !ui.editor?.projId) return;
+      const p = getProject(ui.editor.projId);
+      if (!p) return;
+      const title = (editorDraft.title || '').trim();
+      const description = (editorDraft.description || '').trim();
+      const deadline = editorDraft.deadline || todayISO();
+      const priority = editorDraft.priority || 'normal';
+      const status = editorDraft.status || 'todo';
+      if (!title) {
+        editorError = 'Vui lòng nhập tên công việc.';
+        render();
+        return;
+      }
+      const editTaskId = ui.editor?.editTaskId;
+      if (editTaskId) {
+        const t = getTask(ui.editor.projId, editTaskId);
+        if (t) {
+          t.title = title; t.description = description; t.deadline = deadline;
+          t.priority = priority;
+          if (status !== t.status) applyStatus(t, status);
+        }
+        showToast('Đã lưu thay đổi');
+      } else {
+        p.tasks.unshift({
+          id: uid('task'), title, description, deadline, priority, status,
+          progress: status === 'done' ? 100 : (status === 'inProgress' ? 20 : 0),
+          photos: [...pendingModalPhotos],
+          logs: []
+        });
+        showToast('Đã thêm công việc mới');
+      }
+      saveState();
+      closeEditor();
+    }
+
+    function deleteTask(projId, taskId) {
+      const p = getProject(projId);
+      const t = getTask(projId, taskId);
+      if (!p || !t || !confirm(`Xóa công việc “${t.title}” cùng nhật ký và ảnh?`)) return;
+      p.tasks = p.tasks.filter(t => t.id !== taskId);
+      saveState();
+      ui.selectedTaskId = null;
+      ui.editor = null;
+      render();
+      showToast('Đã xóa công việc');
+    }
+
+    function quickStatus(projId, taskId, newStatus) {
+      const t = getTask(projId, taskId);
+      if (!t) return;
+      applyStatus(t, newStatus);
+      saveState();
+      render();
+      showToast('Đã chuyển sang ' + STATUS[newStatus].label);
+    }
+
+    function quickProgress(projId, taskId, val) {
+      const t = getTask(projId, taskId);
+      if (!t) return;
+      applyProgress(t, val);
+      saveState();
+      render();
+    }
+
+    async function processFilesForTask(fileList, projId, taskId) {
+      const t = getTask(projId, taskId);
+      if (!t) return;
+      const files = Array.from(fileList || []).filter(f => !f.type || f.type.startsWith('image/'));
+      if (files.length === 0) {
+        showToast('Vui lòng chọn file hình ảnh (JPG, PNG, WEBP...)');
+        return;
+      }
+      showToast('Đang xử lý ảnh...');
+      const urls = [];
+      for (const file of files) {
+        try {
+          urls.push(await readAndCompressImage(file));
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      const target = getTask(projId, taskId);
+      const added = target ? urls.length : 0;
+      if (added > 0) {
+        target.photos.push(...urls);
+        saveState();
+        render();
+        showToast(`Đã thêm ${added} ảnh`);
+      } else {
+        showToast('Không thể đọc ảnh đã chọn');
+      }
+    }
+
+    async function addPhotosToTask(event, projId, taskId) {
+      const input = event.target;
+      const files = input?.files;
+      await processFilesForTask(files, projId, taskId);
+      if (input) input.value = '';
+    }
+
+    function removeTaskPhoto(projId, taskId, idx) {
+      const t = getTask(projId, taskId);
+      if (!t || !confirm('Xóa ảnh này?')) return;
+      t.photos.splice(idx, 1);
+      saveState();
+      render();
+    }
+
+    function saveDailyUpdate() {
+      if (!editorDraft || !ui.editor?.projId || !ui.editor?.taskId) return;
+      const t = getTask(ui.editor.projId, ui.editor.taskId);
+      if (!t) return;
+      const date = editorDraft.date || todayISO();
+      const status = editorDraft.status || t.status;
+      const progress = status === 'done' ? 100 : Math.max(0, Math.min(100, Number(editorDraft.progress) || 0));
+      const note = (editorDraft.note || '').trim();
+      if (!note) {
+        editorError = 'Vui lòng nhập ghi chú cập nhật hôm nay.';
+        render();
+        return;
+      }
+
+      t.logs = t.logs || [];
+      // Ghi bù ngày cũ chỉ thêm vào nhật ký, không đè lên tình trạng mới hơn
+      const isLatest = !t.logs.some(l => l.date > date);
+      if (isLatest) { t.status = status; t.progress = progress; }
+      t.logs.unshift({
+        id: uid('log'),
+        date,
+        note,
+        statusAfter: status,
+        progress,
+        photos: [...pendingModalPhotos]
+      });
+      t.logs.sort((a, b) => b.date.localeCompare(a.date));
+      saveState();
+      closeEditor();
+      showToast(isLatest ? 'Đã lưu cập nhật hằng ngày' : 'Đã ghi bù nhật ký. Tình trạng hiện tại giữ theo bản ghi mới hơn.');
+    }
+
+    // =========================================================================
+    // REAL EXPORT: PRINT PDF A4 & CANVAS PNG DOWNLOAD
+    // =========================================================================
+    function printReportPDF() {
+      showToast('Đang mở hộp thoại in / lưu PDF A4...');
+      setTimeout(() => window.print(), 200);
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const lines = [];
+      for (const para of String(text || '').split(/\n/)) {
+        let cur = '';
+        for (const word of para.split(/\s+/).filter(Boolean)) {
+          const test = cur ? cur + ' ' + word : word;
+          if (ctx.measureText(test).width <= maxWidth) { cur = test; continue; }
+          if (cur) lines.push(cur);
+          cur = '';
+          for (const ch of word) {   // từ dài hơn cả dòng thì cắt theo ký tự
+            if (cur && ctx.measureText(cur + ch).width > maxWidth) { lines.push(cur); cur = ''; }
+            cur += ch;
+          }
+        }
+        if (cur) lines.push(cur);
+      }
+      return lines;
+    }
+
+    function loadImage(src) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    function drawCover(ctx, img, x, y, w, h) {
+      const k = Math.max(w / img.width, h / img.height);
+      const sw = w / k, sh = h / k;
+      ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+    }
+
+    // Vẽ toàn bộ báo cáo, trả về tọa độ y cuối cùng (gọi 2 lần: đo chiều cao rồi vẽ thật)
+    function drawReport(ctx, W, rpt, images) {
+      const PAD = 72, CW = W - PAD * 2;
+      const text = (str, x, y, font, color, align = 'left') => {
+        ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align;
+        ctx.fillText(str, x, y);
+        ctx.textAlign = 'left';
+      };
+      const wrap = (str, width, font) => { ctx.font = font; return wrapCanvasText(ctx, str, width); };
+
+      let y = 70;
+      text('THEO DÕI VIỆC · BÁO CÁO TIẾN ĐỘ', PAD, y, 'bold 18px sans-serif', '#0d9488');
+      text(rpt.avgProgress + '%', W - PAD, y + 38, 'bold 54px sans-serif', '#0d9488', 'right');
+      text('Tiến độ trung bình', W - PAD, y + 66, '18px sans-serif', '#475569', 'right');
+      y += 42;
+      wrap(rpt.title, CW - 220, 'bold 30px sans-serif').forEach(line => {
+        text(line, PAD, y, 'bold 30px sans-serif', '#0f172a'); y += 36;
+      });
+      text(`Ngày xuất: ${formatVNDate(todayISO())} · Khổ A4 (PNG)`, PAD, y + 4, '18px sans-serif', '#64748b');
+      y += 32;
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(PAD, y, CW, 3);
+      y += 30;
+
+      const kpis = [
+        ['Tổng việc', rpt.total, '#f8fafc', '#0f172a'],
+        ['Hoàn thành', rpt.done, '#dcfce7', '#15803d'],
+        ['Đang làm', rpt.inProgress, '#dbeafe', '#1d4ed8'],
+        ['Quá hạn', rpt.overdue, '#fee2e2', '#b91c1c'],
+      ];
+      const boxW = (CW - 48) / 4;
+      kpis.forEach(([label, val, bg, fg], i) => {
+        const x = PAD + i * (boxW + 16);
+        ctx.fillStyle = bg;
+        ctx.fillRect(x, y, boxW, 88);
+        text(String(val), x + boxW / 2, y + 46, 'bold 36px sans-serif', fg, 'center');
+        text(label, x + boxW / 2, y + 72, '18px sans-serif', fg, 'center');
+      });
+      y += 120;
+
+      const col = { stt: 50, due: 90, status: 130, pct: 70 };
+      const colTask = CW - col.stt - col.due - col.status - col.pct;
+      const xTask = PAD + col.stt, xDue = xTask + colTask, xStatus = xDue + col.due, xPct = xStatus + col.status;
+      const grid = (top, h) => {
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5;
+        ctx.strokeRect(PAD, top, CW, h);
+        [xTask, xDue, xStatus, xPct].forEach(x => {
+          ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, top + h); ctx.stroke();
+        });
+      };
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(PAD, y, CW, 44);
+      grid(y, 44);
+      const hf = 'bold 17px sans-serif';
+      text('#', PAD + col.stt / 2, y + 28, hf, '#1e293b', 'center');
+      text('Công việc / Dự án', xTask + 14, y + 28, hf, '#1e293b');
+      text('Hạn', xDue + col.due / 2, y + 28, hf, '#1e293b', 'center');
+      text('Tình trạng', xStatus + col.status / 2, y + 28, hf, '#1e293b', 'center');
+      text('%', W - PAD - 10, y + 28, hf, '#1e293b', 'right');
+      y += 44;
+
+      rpt.flatTasks.forEach(({ project, task }, i) => {
+        const titles = wrap(task.title, colTask - 28, 'bold 20px sans-serif');
+        const names = wrap(project.name, colTask - 28, '16px sans-serif');
+        const h = titles.length * 26 + names.length * 21 + 20;
+        ctx.fillStyle = i % 2 ? '#f8fafc' : '#ffffff';
+        ctx.fillRect(PAD, y, CW, h);
+        grid(y, h);
+        const mid = y + h / 2 + 6;
+        text(String(i + 1), PAD + col.stt / 2, mid, '17px sans-serif', '#475569', 'center');
+        titles.forEach((l, k) => text(l, xTask + 14, y + 28 + k * 26, 'bold 20px sans-serif', '#0f172a'));
+        names.forEach((l, k) => text(l, xTask + 14, y + 28 + titles.length * 26 + k * 21, '16px sans-serif', '#64748b'));
+        const ov = isOverdue(task);
+        const label = ov ? 'Quá hạn' : (task.status === 'done' ? 'Xong' : STATUS[task.status].short);
+        text(formatVNShort(task.deadline), xDue + col.due / 2, mid, '17px sans-serif', '#334155', 'center');
+        text(label, xStatus + col.status / 2, mid, 'bold 17px sans-serif', ov ? '#b91c1c' : STATUS[task.status].fg, 'center');
+        text((task.status === 'done' ? 100 : task.progress) + '%', W - PAD - 10, mid, 'bold 17px sans-serif', '#0f172a', 'right');
+        y += h;
+      });
+
+      const details = rpt.flatTasks.map(({ task }, i) => ({
+        task, no: i + 1,
+        logs: ui.reportIncludeLogs ? task.logs : [],
+        imgs: ui.reportIncludePhotos ? taskImages(task) : [],
+      })).filter(d => d.logs.length || d.imgs.length);
+
+      if (details.length) {
+        y += 44;
+        text('CHI TIẾT CẬP NHẬT & HÌNH ẢNH ĐÍNH KÈM', PAD, y, 'bold 20px sans-serif', '#334155');
+        y += 12;
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(PAD, y, CW, 2);
+        y += 34;
+        const line = (str, font, color, indent = 0, lh = 25) => {
+          wrap(str, CW - indent, font).forEach(l => { text(l, PAD + indent, y, font, color); y += lh; });
+        };
+        details.forEach(({ task, no, logs, imgs }) => {
+          line(`${no}. ${task.title}`, 'bold 18px sans-serif', '#0f172a');
+          logs.slice(0, 3).forEach(l => line(`• ${formatVNShort(l.date)} (${l.progress}%): ${l.note}`, '17px sans-serif', '#475569', 16, 24));
+          if (logs.length > 3) line(`… còn ${logs.length - 3} bản ghi cũ hơn`, '16px sans-serif', '#64748b', 16);
+          if (imgs.length) {
+            const w = (CW - 36) / 4, h = Math.round(w * 2 / 3);
+            y -= 8;
+            imgs.slice(0, 4).map(src => images.get(src)).filter(Boolean)
+              .forEach((img, k) => drawCover(ctx, img, PAD + k * (w + 12), y, w, h));
+            y += h + 24;
+            if (imgs.length > 4) line(`… còn ${imgs.length - 4} ảnh trong ứng dụng`, '16px sans-serif', '#64748b');
+          }
+          y += 16;
+        });
+      }
+      return y;
+    }
+
+    async function downloadReportPNG() {
+      showToast('Đang tạo ảnh...');
+      const rpt = getReportData();
+      const W = 1240; // A4 @ 150dpi
+      const images = new Map();
+      if (ui.reportIncludePhotos) {
+        for (const { task } of rpt.flatTasks) {
+          for (const src of taskImages(task).slice(0, 4)) images.set(src, await loadImage(src));
+        }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = 10;
+      const H = Math.max(1754, Math.ceil(drawReport(canvas.getContext('2d'), W, rpt, images)) + 110);
+      // Trình duyệt điện thoại giới hạn diện tích canvas, báo cáo dài thì thu nhỏ
+      const scale = Math.min(1, Math.sqrt(16e6 / (W * H)), 16000 / H);
+      canvas.width = Math.floor(W * scale);
+      canvas.height = Math.floor(H * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      drawReport(ctx, W, rpt, images);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(72, H - 78, W - 144, 1.5);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '16px sans-serif';
+      ctx.fillText('Xuất tự động bởi ứng dụng Theo Dõi Việc', 72, H - 46);
+      ctx.textAlign = 'right';
+      ctx.fillText(`Ngày ${formatVNDate(todayISO())}`, W - 72, H - 46);
+      canvas.toBlob(blob => {
+        if (!blob) { showToast('Không tạo được ảnh. Hãy tắt “Kèm hình ảnh” hoặc dùng PDF.'); return; }
+        downloadBlob(blob, `bao-cao-tien-do-${todayISO()}.png`);
+        showToast('Đã xuất ảnh PNG báo cáo');
+      }, 'image/png');
+    }
+
+    document.getElementById('restore-input').addEventListener('change', e => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (file) restoreData(file);
+    });
+
+    // Boot
+    (async () => {
+      data = await loadState();
+      render();
+    })();
+  </script>
+</body>
+</html>
