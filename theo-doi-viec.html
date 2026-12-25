@@ -201,6 +201,42 @@
       return task.deadline < todayISO();
     }
 
+    const NO_CONTRACTOR = '__none__';
+
+    function contractorsOf(project) {
+      const names = (project?.tasks || []).map(t => (t.contractor || '').trim()).filter(Boolean);
+      return [...new Set(names)].sort((a, b) => a.localeCompare(b, 'vi'));
+    }
+
+    function matchContractor(task, selected) {
+      if (!selected) return true;
+      return selected === NO_CONTRACTOR ? !task.contractor : task.contractor === selected;
+    }
+
+    // Lựa chọn không còn tồn tại (đổi tên, xóa việc) thì trở về "Tất cả"
+    function validContractor(project, selected) {
+      if (selected === NO_CONTRACTOR) return project.tasks.some(t => !t.contractor) ? selected : '';
+      return contractorsOf(project).includes(selected) ? selected : '';
+    }
+
+    function contractorOptions(project, selected) {
+      const names = contractorsOf(project);
+      const none = project.tasks.some(t => !t.contractor);
+      return `<option value="">Tất cả nhà thầu (${names.length})</option>` +
+        names.map(n => `<option value="${esc(n)}" ${n === selected ? 'selected' : ''}>${esc(n)}</option>`).join('') +
+        (none ? `<option value="${NO_CONTRACTOR}" ${selected === NO_CONTRACTOR ? 'selected' : ''}>Chưa giao nhà thầu</option>` : '');
+    }
+
+    function setProjectContractor(v) { ui.projectContractor = v; render(); }
+    function setReportContractor(v) { ui.reportContractor = v; render(); }
+
+    function pickContractor(i) {
+      const name = contractorsOf(getProject(ui.editor?.projId))[i];
+      if (!name || !editorDraft) return;
+      editorDraft.contractor = name;
+      document.getElementById('task-contractor').value = name;
+    }
+
     // Việc đã hoàn thành thì không còn tính là đang vướng
     function openIssue(task) {
       return task.status === 'done' ? '' : (task.issue || '').trim();
@@ -265,6 +301,7 @@
             tasks: [
               {
                 id: 'task_1',
+                contractor: 'Công ty Điện Minh Phát',
                 title: 'Lắp đặt hệ thống đèn trần & ray rọi',
                 description: 'Hoàn thiện 18 đèn ray khu trưng bày và đèn ấm khu quầy thu ngân.',
                 deadline: addDaysISO(t, 1),
@@ -296,6 +333,7 @@
               },
               {
                 id: 'task_2',
+                contractor: 'Quảng cáo Ánh Dương',
                 title: 'Thi công bảng hiệu mặt tiền LED',
                 description: 'Cần xác nhận lại màu ánh sáng chữ nổi với bên quảng cáo.',
                 deadline: addDaysISO(t, -1),
@@ -320,6 +358,7 @@
               },
               {
                 id: 'task_3',
+                contractor: 'Nội thất An Bình',
                 title: 'Sơn hoàn thiện tường & vách gỗ',
                 description: 'Sơn 2 lớp màu trắng kem mã #F6F3EE toàn bộ khu vực bán hàng.',
                 deadline: addDaysISO(t, -2),
@@ -351,6 +390,7 @@
             tasks: [
               {
                 id: 'task_4',
+                contractor: 'Nhà in Tân Tiến',
                 title: 'Chốt thiết kế hộp quà & tem nhãn',
                 description: 'Hoàn tất file in ấn với nhà in trước cuối tuần.',
                 deadline: addDaysISO(t, 0),
@@ -443,6 +483,7 @@
             deadline: date(t.deadline),
             status: status(t.status),
             issue: str(t.issue),
+            contractor: str(t.contractor).trim(),
             progress: pct(t.progress),
             priority: Object.prototype.hasOwnProperty.call(PRIORITY, t.priority) ? t.priority : 'normal',
             photos: photos(t.photos),
@@ -560,6 +601,8 @@
       todayDate: todayISO(),
       todayFilter: 'all',       // 'all' | 'active' | 'overdue' | 'updated'
       reportProjectId: null,
+      projectContractor: '',
+      reportContractor: '',
       reportMode: 'pdf',        // 'pdf' | 'png'
       reportIncludePhotos: true,
       reportIncludeLogs: true,
@@ -813,17 +856,21 @@
       if (!p) { ui.selectedProjectId = null; return renderProjectsTab(); }
       const st = calcProjectStats(p);
 
+      ui.projectContractor = validContractor(p, ui.projectContractor);
+      const byContractor = p.tasks.filter(t => matchContractor(t, ui.projectContractor));
+      const fs = calcProjectStats({ tasks: byContractor });
+
       const filters = [
-        { id: 'all', label: `Tất cả (${st.total})` },
-        { id: 'overdue', label: `Quá hạn (${st.overdue})` },
-        { id: 'inProgress', label: `Đang làm (${st.inProgress})` },
-        { id: 'blocked', label: `Tạm dừng (${st.blocked})` },
-        { id: 'todo', label: `Chưa làm (${st.todo})` },
-        { id: 'done', label: `Xong (${st.done})` },
-        { id: 'issue', label: `Vướng mắc (${p.tasks.filter(openIssue).length})` },
+        { id: 'all', label: `Tất cả (${fs.total})` },
+        { id: 'overdue', label: `Quá hạn (${fs.overdue})` },
+        { id: 'inProgress', label: `Đang làm (${fs.inProgress})` },
+        { id: 'blocked', label: `Tạm dừng (${fs.blocked})` },
+        { id: 'todo', label: `Chưa làm (${fs.todo})` },
+        { id: 'done', label: `Xong (${fs.done})` },
+        { id: 'issue', label: `Vướng mắc (${byContractor.filter(openIssue).length})` },
       ];
 
-      let tasks = p.tasks.filter(t => {
+      let tasks = byContractor.filter(t => {
         if (ui.projectTaskFilter === 'all') return true;
         if (ui.projectTaskFilter === 'overdue') return isOverdue(t);
         if (ui.projectTaskFilter === 'issue') return openIssue(t) !== '';
@@ -885,6 +932,10 @@
             </div>
           </div>
 
+          ${contractorsOf(p).length ? `
+            <select onchange="setProjectContractor(this.value)" aria-label="Lọc theo nhà thầu" class="w-full px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-sm text-[var(--foreground)]">${contractorOptions(p, ui.projectContractor)}</select>
+          ` : ''}
+
           <!-- Add Task Row -->
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Danh sách công việc (${tasks.length})</span>
@@ -924,6 +975,7 @@
               <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
                 ${showProjectTag ? `<span class="inline-flex items-center gap-1 text-[var(--muted-foreground)]"><span class="w-2 h-2 rounded-full" style="background:${p.color}"></span>${esc(p.name)}</span>` : ''}
                 <span class="inline-flex items-center gap-1 font-medium" style="color:${due.overdue ? '#dc2626' : (due.urgent ? '#d97706' : 'var(--muted-foreground)')}">${ICON.clock}${due.text}</span>
+                ${t.contractor ? `<span class="inline-flex items-center gap-1 font-medium text-[var(--foreground)] break-words">👷 ${esc(t.contractor)}</span>` : ''}
                 ${photoCount > 0 ? `<span class="inline-flex items-center gap-1 text-[var(--muted-foreground)]">${ICON.image}${photoCount} ảnh</span>` : ''}
               </div>
             </div>
@@ -994,6 +1046,7 @@
               <span class="px-2.5 py-1 rounded-lg font-medium" style="background:${pr.bg};color:${pr.fg}">
                 Ưu tiên: ${pr.label}
               </span>
+              <span class="px-2.5 py-1 rounded-lg bg-[var(--background)] font-medium text-[var(--foreground)]">👷 ${esc(t.contractor || 'Chưa giao nhà thầu')}</span>
             </div>
 
             ${openIssue(t) ? issueBox(openIssue(t)) : ''}
@@ -1192,14 +1245,20 @@
       if (!getProject(ui.reportProjectId)) ui.reportProjectId = data.projects[0]?.id ?? null;
       const selectedProjects = data.projects.filter(p => p.id === ui.reportProjectId);
 
+      const current = selectedProjects[0];
+      ui.reportContractor = current ? validContractor(current, ui.reportContractor) : '';
+
       const projectsFiltered = selectedProjects.map(p => ({
         ...p,
-        tasks: ui.reportOnlyUnfinished ? p.tasks.filter(t => t.status !== 'done') : p.tasks
+        tasks: p.tasks.filter(t => matchContractor(t, ui.reportContractor) && !(ui.reportOnlyUnfinished && t.status === 'done'))
       }));
 
+      // Xếp theo nhà thầu để bảng chia nhóm; việc chưa giao nằm cuối
       const flatTasks = [];
       for (const p of projectsFiltered) {
-        for (const t of p.tasks) flatTasks.push({ project: p, task: t });
+        const ordered = [...p.tasks].sort((a, b) =>
+          (!a.contractor - !b.contractor) || (a.contractor || '').localeCompare(b.contractor || '', 'vi'));
+        for (const t of ordered) flatTasks.push({ project: p, task: t });
       }
       const total = flatTasks.length;
       const done = flatTasks.filter(x => x.task.status === 'done').length;
@@ -1209,7 +1268,14 @@
       const avgProgress = total === 0 ? 0 : Math.round(flatTasks.reduce((s, x) => s + (x.task.status === 'done' ? 100 : (x.task.progress || 0)), 0) / total);
       const title = `BÁO CÁO DỰ ÁN: ${(projectsFiltered[0]?.name || '').toUpperCase()}`;
 
-      return { projects: projectsFiltered, flatTasks, total, done, inProgress, blocked, overdue, avgProgress, title };
+      const grouped = flatTasks.some(x => x.task.contractor);
+      const groupName = x => x.task.contractor || 'Chưa giao nhà thầu';
+      const groups = flatTasks.map((x, i) => grouped && (i === 0 || groupName(x) !== groupName(flatTasks[i - 1]))
+        ? `${groupName(x)} (${flatTasks.filter(y => groupName(y) === groupName(x)).length} việc)` : '');
+      const contractorLabel = ui.reportContractor
+        ? (ui.reportContractor === NO_CONTRACTOR ? 'Chưa giao nhà thầu' : ui.reportContractor) : '';
+
+      return { groups, contractorLabel, projects: projectsFiltered, flatTasks, total, done, inProgress, blocked, overdue, avgProgress, title };
     }
 
     function renderReportsTab() {
@@ -1245,6 +1311,10 @@
                   ${data.projects.map(p => `<option value="${p.id}" ${ui.reportProjectId === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
                 </select>
               </div>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
+                <label class="text-xs font-semibold text-[var(--muted-foreground)]">Nhà thầu</label>
+                <select id="report-contractor" onchange="setReportContractor(this.value)" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-medium text-[var(--foreground)] sm:min-w-[240px]">${contractorOptions(getProject(ui.reportProjectId), ui.reportContractor)}</select>
+              </div>
               <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs">
                 <label class="inline-flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
                   <input type="checkbox" ${ui.reportIncludePhotos ? 'checked' : ''} onchange="toggleReportOpt('reportIncludePhotos')" class="accent-[var(--primary)]" />
@@ -1277,6 +1347,7 @@
               <div>
                 <div class="text-xs font-bold tracking-wider text-[#0d9488] uppercase">Theo Dõi Việc · Báo cáo tiến độ</div>
                 <h2 class="text-base sm:text-lg font-bold text-[#0f172a] mt-0.5 leading-snug">${esc(rpt.title)}</h2>
+                ${rpt.contractorLabel ? `<div class="text-sm font-bold text-[#0f172a]">Nhà thầu: ${esc(rpt.contractorLabel)}</div>` : ''}
                 <div class="text-xs text-[#475569] mt-0.5">Ngày xuất: ${formatVNDate(todayISO())} · Khổ giấy: A4 (${ui.reportMode === 'pdf' ? 'PDF' : 'PNG'})</div>
               </div>
               <div class="text-right shrink-0">
@@ -1327,6 +1398,7 @@
                     const sColor = ov ? '#b91c1c' : (STATUS[task.status]?.fg || '#334155');
                     const sBg = ov ? '#fee2e2' : (STATUS[task.status]?.bg || '#f1f5f9');
                     return `
+                      ${rpt.groups[i] ? `<tr><td colspan="6" style="background:#e6f4f1;color:#115e59;font-weight:700">Nhà thầu: ${esc(rpt.groups[i])}</td></tr>` : ''}
                       <tr>
                         <td class="col-fit" style="text-align:center;color:#475569;padding:4px">${i + 1}</td>
                         <td class="col-wide">
@@ -1443,6 +1515,7 @@
         priority: existing ? (existing.priority || 'normal') : 'normal',
         status: existing ? (existing.status || 'todo') : 'todo',
         issue: existing ? (existing.issue || '') : '',
+        contractor: existing ? (existing.contractor || '') : (ui.projectContractor !== NO_CONTRACTOR && ui.selectedProjectId === projId ? ui.projectContractor : ''),
       };
       ui.editor = { type: 'taskForm', projId, editTaskId: editTaskId || null };
       render();
@@ -1691,7 +1764,7 @@
             ${!isEdit ? `
               <div>
                 <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">Thuộc dự án</label>
-                <select id="task-project" onchange="ui.editor.projId=this.value" class="w-full px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm text-[var(--foreground)]">
+                <select id="task-project" onchange="ui.editor.projId=this.value; render()" class="w-full px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm text-[var(--foreground)]">
                   ${data.projects.map(x => `<option value="${x.id}" ${x.id === p?.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}
                 </select>
               </div>
@@ -1700,6 +1773,11 @@
             <div>
               <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">Tên công việc *</label>
               <input type="text" value="${esc(d.title)}" oninput="editorDraft.title=this.value" placeholder="VD: Lắp đặt điều hòa phòng họp" class="w-full px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm text-[var(--foreground)]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">Nhà thầu thực hiện</label>
+              <input id="task-contractor" type="text" value="${esc(d.contractor)}" oninput="editorDraft.contractor=this.value" placeholder="VD: Công ty Xây lắp 3" class="w-full px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm text-[var(--foreground)]" />
+              ${contractorsOf(p).length ? `<div class="flex flex-wrap gap-1.5 pt-2">${contractorsOf(p).map((n, i) => `<button type="button" onclick="pickContractor(${i})" class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--foreground)] cursor-pointer">${esc(n)}</button>`).join('')}</div>` : ''}
             </div>
             <div>
               <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">Mô tả / yêu cầu</label>
@@ -1879,7 +1957,7 @@
       render();
       window.scrollTo(0, 0);
     }
-    function openProject(id) { ui.selectedProjectId = id; ui.selectedTaskId = null; ui.editor = null; ui.projectTaskFilter = 'all'; render(); window.scrollTo(0, 0); }
+    function openProject(id) { ui.selectedProjectId = id; ui.selectedTaskId = null; ui.editor = null; ui.projectTaskFilter = 'all'; ui.projectContractor = ''; render(); window.scrollTo(0, 0); }
     function closeProject() { ui.selectedProjectId = null; ui.selectedTaskId = null; ui.editor = null; render(); }
     function openTask(projId, taskId) { ui.selectedProjectId = projId; ui.selectedTaskId = taskId; ui.editor = null; render(); window.scrollTo(0, 0); }
     function closeTask() { ui.selectedTaskId = null; ui.editor = null; render(); }
@@ -1887,9 +1965,9 @@
     function setTodayFilter(f) { ui.todayFilter = f; render(); }
     function shiftToday(delta) { ui.todayDate = addDaysISO(ui.todayDate, delta); render(); }
     function setReportMode(m) { ui.reportMode = m; render(); }
-    function setReportProject(id) { ui.reportProjectId = id; render(); }
+    function setReportProject(id) { ui.reportProjectId = id; ui.reportContractor = ''; render(); }
     function toggleReportOpt(k) { ui[k] = !ui[k]; render(); }
-    function jumpToReport(projId) { ui.tab = 'reports'; ui.reportProjectId = projId; ui.selectedProjectId = null; ui.selectedTaskId = null; ui.editor = null; render(); window.scrollTo(0, 0); }
+    function jumpToReport(projId) { ui.tab = 'reports'; ui.reportContractor = ''; ui.reportProjectId = projId; ui.selectedProjectId = null; ui.selectedTaskId = null; ui.editor = null; render(); window.scrollTo(0, 0); }
     
     function saveProjectForm() {
       if (!editorDraft) return;
@@ -1948,6 +2026,7 @@
       const priority = editorDraft.priority || 'normal';
       const status = editorDraft.status || 'todo';
       const issue = (editorDraft.issue || '').trim();
+      const contractor = (editorDraft.contractor || '').trim().replace(/\s+/g, ' ');
       if (!title) {
         editorError = 'Vui lòng nhập tên công việc.';
         render();
@@ -1958,19 +2037,19 @@
         const t = getTask(ui.editor.projId, editTaskId);
         if (t) {
           t.title = title; t.description = description; t.deadline = deadline;
-          t.priority = priority; t.issue = issue;
+          t.priority = priority; t.issue = issue; t.contractor = contractor;
           if (status !== t.status) applyStatus(t, status);
         }
         showToast('Đã lưu thay đổi');
       } else {
         p.tasks.unshift({
-          id: uid('task'), title, description, deadline, priority, status, issue,
+          id: uid('task'), title, description, deadline, priority, status, issue, contractor,
           progress: status === 'done' ? 100 : (status === 'inProgress' ? 20 : 0),
           photos: [...pendingModalPhotos],
           logs: []
         });
         showToast('Đã thêm công việc mới');
-        Object.assign(ui, { tab: 'projects', selectedProjectId: p.id, selectedTaskId: null, projectTaskFilter: 'all' });
+        Object.assign(ui, { tab: 'projects', selectedProjectId: p.id, selectedTaskId: null, projectTaskFilter: 'all', projectContractor: '' });
       }
       saveState();
       closeEditor();
@@ -2146,6 +2225,11 @@
       wrap(rpt.title, CW - 220, 'bold 30px sans-serif').forEach(line => {
         text(line, PAD, y, 'bold 30px sans-serif', '#0f172a'); y += 36;
       });
+      if (rpt.contractorLabel) {
+        wrap('Nhà thầu: ' + rpt.contractorLabel, CW - 220, 'bold 22px sans-serif').forEach(line => {
+          text(line, PAD, y, 'bold 22px sans-serif', '#0f172a'); y += 30;
+        });
+      }
       text(`Ngày xuất: ${formatVNDate(todayISO())} · Khổ A4 (PNG)`, PAD, y + 4, '18px sans-serif', '#64748b');
       y += 32;
       ctx.fillStyle = '#0f172a';
@@ -2191,6 +2275,16 @@
       y += 44;
 
       rpt.flatTasks.forEach(({ task }, i) => {
+        if (rpt.groups[i]) {
+          const gl = wrap('Nhà thầu: ' + rpt.groups[i], CW - 28, 'bold 18px sans-serif');
+          const gh = gl.length * 24 + 18;
+          ctx.fillStyle = '#e6f4f1';
+          ctx.fillRect(PAD, y, CW, gh);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.strokeRect(PAD, y, CW, gh);
+          gl.forEach((l, k) => text(l, PAD + 14, y + 27 + k * 24, 'bold 18px sans-serif', '#115e59'));
+          y += gh;
+        }
         const titles = wrap(task.title, colTask - 28, 'bold 20px sans-serif');
         const issues = wrap(openIssue(task) || '—', col.issue - 24, '16px sans-serif');
         const h = Math.max(titles.length * 26, issues.length * 22) + 26;
