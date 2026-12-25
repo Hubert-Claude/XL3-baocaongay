@@ -492,6 +492,7 @@
               date: date(l.date) || todayISO(),
               note: str(l.note),
               issue: str(l.issue),
+              contractor: str(l.contractor),
               statusAfter: status(l.statusAfter),
               progress: pct(l.progress),
               photos: photos(l.photos),
@@ -1123,6 +1124,7 @@
                       </div>
                     </div>
                     <p class="text-sm text-[var(--foreground)] leading-relaxed">${esc(l.note)}</p>
+                    ${l.contractor ? `<div class="text-xs font-medium text-[var(--muted-foreground)]">👷 ${esc(l.contractor)}</div>` : ''}
                     ${l.issue ? issueBox(l.issue) : ''}
                     ${l.photos && l.photos.length > 0 ? `
                       <div class="flex gap-2 overflow-x-auto no-scrollbar pt-1">
@@ -1541,6 +1543,7 @@
         progress: curProg,
         note: '',
         issue: openIssue(t),
+        contractor: t.contractor || '',
       };
       ui.editor = { type: 'dailyUpdate', projId, taskId };
       render();
@@ -1866,6 +1869,12 @@
 
             ${editorError ? `<div class="px-3 py-2 rounded-xl text-xs font-medium" style="background:#fee2e2;color:#b91c1c">${esc(editorError)}</div>` : ''}
 
+            <div>
+              <label for="task-contractor" class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1.5">Giao cho nhà thầu</label>
+              <input id="task-contractor" type="text" value="${esc(d.contractor)}" oninput="editorDraft.contractor=this.value" placeholder="Nhập tên nhà thầu" class="w-full px-3.5 py-3 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm text-[var(--foreground)]" />
+              ${contractorsOf(p).length ? `<div class="flex flex-wrap gap-1.5 pt-2">${contractorsOf(p).map((n, i) => `<button type="button" onclick="pickContractor(${i})" class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--foreground)] cursor-pointer">${esc(n)}</button>`).join('')}</div>` : ''}
+            </div>
+
             <!-- Note right at top for super fast entry -->
             <div>
               <label for="upd-note" class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1.5">Ghi chú cập nhật hôm nay *</label>
@@ -2135,7 +2144,9 @@
       const date = editorDraft.date || todayISO();
       const status = editorDraft.status || t.status;
       const progress = status === 'done' ? 100 : Math.max(0, Math.min(100, Number(editorDraft.progress) || 0));
-      const note = (editorDraft.note || '').trim();
+      const assigned = (editorDraft.contractor || '').trim().replace(/\s+/g, ' ');
+      const note = (editorDraft.note || '').trim() ||
+        (assigned && assigned !== (t.contractor || '') ? `Giao việc cho ${assigned}` : '');
       if (!note) {
         editorError = 'Vui lòng nhập ghi chú cập nhật hôm nay.';
         render();
@@ -2146,12 +2157,14 @@
       // Ghi bù ngày cũ chỉ thêm vào nhật ký, không đè lên tình trạng mới hơn
       const isLatest = !t.logs.some(l => l.date > date);
       const issue = (editorDraft.issue || '').trim();
-      if (isLatest) { t.status = status; t.progress = progress; t.issue = issue; }
+      const contractor = (editorDraft.contractor || '').trim().replace(/\s+/g, ' ');
+      if (isLatest) { t.status = status; t.progress = progress; t.issue = issue; t.contractor = contractor; }
       t.logs.unshift({
         id: uid('log'),
         date,
         note,
         issue,
+        contractor,
         statusAfter: status,
         progress,
         photos: [...pendingModalPhotos]
