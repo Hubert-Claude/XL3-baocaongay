@@ -1597,7 +1597,7 @@
           img.onerror = () => reject(new Error('Định dạng ảnh không hỗ trợ'));
           img.onload = () => {
             try {
-              const MAX_W = 960;
+              const MAX_W = 1600;
               let w = img.width || 960;
               let h = img.height || 640;
               if (w > MAX_W) { h = Math.round(h * MAX_W / w); w = MAX_W; }
@@ -1607,7 +1607,7 @@
               ctx.fillStyle = '#ffffff';
               ctx.fillRect(0, 0, w, h);
               ctx.drawImage(img, 0, 0, w, h);
-              resolve(c.toDataURL('image/jpeg', 0.78));
+              resolve(c.toDataURL('image/jpeg', 0.85));
             } catch (err) {
               reject(err);
             }
@@ -2336,28 +2336,32 @@
       canvas.width = W;
       canvas.height = 10;
       const H = Math.max(1754, Math.ceil(drawReport(canvas.getContext('2d'), W, rpt, images)) + 110);
-      // Trình duyệt điện thoại giới hạn diện tích canvas, báo cáo dài thì thu nhỏ
-      const scale = Math.min(1, Math.sqrt(16e6 / (W * H)), 16000 / H);
-      canvas.width = Math.floor(W * scale);
-      canvas.height = Math.floor(H * scale);
-      const ctx = canvas.getContext('2d');
-      ctx.scale(scale, scale);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, W, H);
-      drawReport(ctx, W, rpt, images);
-      ctx.fillStyle = '#e2e8f0';
-      ctx.fillRect(72, H - 78, W - 144, 1.5);
-      ctx.fillStyle = '#64748b';
-      ctx.font = '16px sans-serif';
-      ctx.fillText('Chương trình được phát triển bởi Hubert', 72, H - 46);
-      ctx.textAlign = 'right';
-      ctx.fillText(`Ngày ${formatVNDate(todayISO())}`, W - 72, H - 46);
-      canvas.toBlob(blob => {
-        if (!blob) { showToast('Không tạo được ảnh. Hãy tắt “Kèm hình ảnh” hoặc dùng PDF.'); return; }
-        downloadBlob(blob, `bao-cao-tien-do-${todayISO()}.png`);
-        showToast('Đã xuất ảnh PNG báo cáo');
-      }, 'image/png');
+      // Vẽ gấp đôi (2480px, A4 300dpi) cho nét. Máy yếu hoặc báo cáo quá dài thì tự hạ dần.
+      let scale = Math.min(2, Math.sqrt(36e6 / (W * H)), 16000 / H);
+      let blob = null;
+      for (let attempt = 0; attempt < 3 && !blob; attempt++, scale *= 0.7) {
+        canvas.width = Math.floor(W * scale);
+        canvas.height = Math.floor(H * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+        ctx.imageSmoothingQuality = 'high';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+        drawReport(ctx, W, rpt, images);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(72, H - 78, W - 144, 1.5);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '16px sans-serif';
+        ctx.fillText('Chương trình được phát triển bởi Hubert', 72, H - 46);
+        ctx.textAlign = 'right';
+        ctx.fillText(`Ngày ${formatVNDate(todayISO())}`, W - 72, H - 46);
+        blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      }
+      if (!blob) { showToast('Không tạo được ảnh. Hãy tắt “Kèm hình ảnh” hoặc dùng PDF.'); return; }
+      downloadBlob(blob, `bao-cao-tien-do-${todayISO()}.png`);
+      showToast('Đã xuất ảnh PNG báo cáo');
     }
+
 
     document.getElementById('restore-input').addEventListener('change', e => {
       const file = e.target.files[0];

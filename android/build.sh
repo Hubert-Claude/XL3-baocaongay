@@ -11,7 +11,7 @@ cp "$HERE/../theo-doi-viec.html" "$T/assets/index.html"
 javac -nowarn -encoding utf-8 -source 8 -target 8 -bootclasspath "$JAR" -d "$T/classes" "$HERE"/src/vn/theodoiviec/demo/*.java
 dalvik-exchange --dex --output="$T/classes.dex" "$T/classes"
 aapt package -f -M "$HERE/AndroidManifest.xml" -S "$HERE/res" -A "$T/assets" -I "$JAR" \
-  --min-sdk-version 29 --target-sdk-version 34 --version-code 5 --version-name 1.4-demo -F "$T/raw.apk"
+  --min-sdk-version 29 --target-sdk-version 34 --version-code 6 --version-name 1.5-demo -F "$T/raw.apk"
 (cd "$T" && aapt add raw.apk classes.dex >/dev/null)
 zipalign -f -p 4 "$T/raw.apk" "$T/aligned.apk"
 apksigner sign --ks "$KS" --ks-pass "pass:$PASS" --out "$OUT" "$T/aligned.apk"
