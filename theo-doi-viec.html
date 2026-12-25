@@ -475,6 +475,8 @@
         storageLocked = true;
         showToast('Không đọc được dữ liệu đã lưu. Tải lại trang trước khi nhập tiếp.');
       }
+      // Bản demo Android: lần mở đầu tiên có sẵn dữ liệu mẫu
+      if (window.AndroidBridge && !storageLocked) return buildSeedData();
       return { projects: [] };
     }
 
@@ -508,6 +510,12 @@
     }
 
     function downloadBlob(blob, name) {
+      if (window.AndroidBridge) {
+        const reader = new FileReader();
+        reader.onload = () => window.AndroidBridge.saveFile(name, blob.type, String(reader.result).split(',')[1] || '');
+        reader.readAsDataURL(blob);
+        return;
+      }
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = name;
@@ -2080,7 +2088,10 @@
     // =========================================================================
     function printReportPDF() {
       showToast('Đang mở hộp thoại in / lưu PDF A4...');
-      setTimeout(() => window.print(), 200);
+      setTimeout(() => {
+        if (window.AndroidBridge) window.AndroidBridge.printPage(`bao-cao-tien-do-${todayISO()}`);
+        else window.print();
+      }, 200);
     }
 
     function wrapCanvasText(ctx, text, maxWidth) {
@@ -2274,6 +2285,17 @@
       e.target.value = '';
       if (file) restoreData(file);
     });
+
+    // Nút Back của Android: trả về true nếu app đã tự lùi một bước
+    window.appBack = () => {
+      if (document.getElementById('modal-root').innerHTML) closeModal();
+      else if (ui.editor) closeEditor();
+      else if (ui.selectedTaskId) closeTask();
+      else if (ui.selectedProjectId) closeProject();
+      else if (ui.tab !== 'projects') switchTab('projects');
+      else return false;
+      return true;
+    };
 
     // Boot
     (async () => {
